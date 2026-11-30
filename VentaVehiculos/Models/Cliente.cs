@@ -7,7 +7,7 @@
 
         public int RolId { get; set; } // FK
 
-        public Rol Rol { get; set; } = null!;   // Propiedad de navegación
+        public Roles Rol { get; set; } = null!;   // Propiedad de navegación
 
         public string Nombre { get; set; } = null!;
 

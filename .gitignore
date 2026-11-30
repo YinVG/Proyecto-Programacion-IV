@@ -10,3 +10,4 @@ obj/
 # Archivos temporales
 *.tmp
 *.log
+VentaVehiculos/appsettings.json

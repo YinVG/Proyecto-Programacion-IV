@@ -102,4 +102,15 @@ SELECT * FROM Marca;
 SELECT * FROM TipoVehiculo;
 SELECT * FROM Vehiculo;
 SELECT * FROM Publicacion;
-SELECT * FROM Fotografia;
+SELECT * FROM Fotografia;   
+
+-- Creacion de Roles Basicos
+IF NOT EXISTS (SELECT 1 FROM dbo.Rol WHERE Descripcion = 'Administrador')
+    INSERT INTO dbo.Rol (Descripcion) VALUES ('Administrador');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Rol WHERE Descripcion = 'Cliente')
+    INSERT INTO dbo.Rol (Descripcion) VALUES ('Cliente');
+
+SELECT RolId, Descripcion
+FROM dbo.Rol;
+

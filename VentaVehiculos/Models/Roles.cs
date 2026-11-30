@@ -1,10 +1,8 @@
 namespace VentaVehiculos.Models
 {
-    public class Rol
+    public class Roles
     {
         public int RolId { get; set; }
-
-        public Rol Roles { get; set; } = null!; // Relacion individual
 
         public string Descripcion { get; set; } = null!;
 
