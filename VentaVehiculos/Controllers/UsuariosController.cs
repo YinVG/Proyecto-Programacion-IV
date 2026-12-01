@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
 using VentaVehiculos.Models;
-using VentaVehiculos.Services.Interfaces;
+using VentaVehiculos.Services;
 
 namespace VentaVehiculos.Controllers;
 
 [Authorize(Roles = RolesSeguridad.Administrador)]
-public class UsuariosController(IUsuarioService usuarioService) : Controller
+public class UsuariosController(UsuarioService usuarioService) : Controller
 {
     public async Task<IActionResult> Index()
     {

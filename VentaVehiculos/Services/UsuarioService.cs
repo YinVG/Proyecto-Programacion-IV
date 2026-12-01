@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Data;
 using VentaVehiculos.Entities;
 using VentaVehiculos.Models;
-using VentaVehiculos.Services.Interfaces;
 
 namespace VentaVehiculos.Services;
 
@@ -13,7 +12,7 @@ namespace VentaVehiculos.Services;
 public class UsuarioService(
     UserManager<Usuario> usuarios,
     RoleManager<IdentityRole> roles,
-    VentaVehiculosDbContext db) : IUsuarioService
+    VentaVehiculosDbContext db)
 {
 
     // Inovcacion de Admitidos desde la Clase RolesSeguridad. 

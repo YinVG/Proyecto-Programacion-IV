@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Data;
 using VentaVehiculos.Entities;
 using VentaVehiculos.Services; // Para Normalizar Errores a español
-using VentaVehiculos.Services.Interfaces;
 
 namespace VentaVehiculos
 {
@@ -15,7 +14,7 @@ namespace VentaVehiculos
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
-            builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+            builder.Services.AddScoped<UsuarioService>();
 
             // Registro del DBContext
 
