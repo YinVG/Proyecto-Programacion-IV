@@ -1,3 +1,4 @@
+
 CREATE DATABASE Venta_Vehiculos;
 GO
 
@@ -92,14 +93,18 @@ SELECT * FROM Marca;
 SELECT * FROM TipoVehiculo;
 SELECT * FROM Vehiculo;
 SELECT * FROM Publicacion;
-SELECT * FROM Fotografia;   
+SELECT * FROM Fotografia;
+GO
 
 -- Los roles de seguridad se crean en Identity y se guardan en AspNetRoles.
+-- Las tablas de usuarios y roles se crean mediante las migraciones de Entity Framework Core.
 
 -- Despues de ejecutar dotnet ef database update, agregar la FK de UsuarioId:
+
 -- ALTER TABLE dbo.Cliente
 --     ADD CONSTRAINT FK_Cliente_AspNetUsers_UsuarioId
 --     FOREIGN KEY (UsuarioId) REFERENCES dbo.AspNetUsers(Id) ON DELETE SET NULL;
--- CREATE UNIQUE INDEX UX_Cliente_UsuarioId ON dbo.Cliente(UsuarioId)
---     WHERE UsuarioId IS NOT NULL;
 
+-- CREATE UNIQUE INDEX UX_Cliente_UsuarioId
+--     ON dbo.Cliente(UsuarioId)
+--     WHERE UsuarioId IS NOT NULL;
