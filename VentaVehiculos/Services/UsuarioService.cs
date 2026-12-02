@@ -229,14 +229,14 @@ public class UsuarioService( UserManager<Usuario> usuarios, RoleManager<Identity
             return Errores(habilitado);
         }
         // Asignar nueva fecha al bloqueo
-        var fechaBloqueo = await usuarios.SetLockoutEndDateAsync( estaBloqueado ? null : DateTimeOffset.MaxValue);
+        var fechaBloqueo = await usuarios.SetLockoutEndDateAsync(usuario, estaBloqueado ? null : DateTimeOffset.MaxValue);
         if (!fechaBloqueo.Succeeded)
         {
             await transaccion.RollbackAsync();
             return Errores(fechaBloqueo);
         }
 
-        if (bloqueado)
+        if (estaBloqueado)
         {
             var reiniciado = await usuarios.ResetAccessFailedCountAsync(usuario);
             if (!reiniciado.Succeeded)
@@ -255,7 +255,7 @@ public class UsuarioService( UserManager<Usuario> usuarios, RoleManager<Identity
         }
 
         await transaccion.CommitAsync();
-        return Resultado.Correcto(bloqueado ? "La cuenta se desbloqueó correctamente." : "La cuenta se bloqueó correctamente.");
+        return Resultado.Correcto(estaBloqueado ? "La cuenta se desbloqueó correctamente." : "La cuenta se bloqueó correctamente.");
     }
 
     // Eliminacion de Usuarios
