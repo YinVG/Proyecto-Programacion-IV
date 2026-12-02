@@ -1,0 +1,65 @@
+@model List<RolIndexViewModel>
+
+@{
+    ViewData["Title"] = "Roles de seguridad";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Roles de seguridad</h1>
+    <a class="btn btn-primary" asp-action="Crear">Crear rol</a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success" role="alert">@mensaje</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Usuarios asignados</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rol in Model)
+            {
+                <tr>
+                    <td>@rol.Nombre</td>
+                    <td>@rol.CantidadUsuarios</td>
+                    <td>
+                        @if (rol.EsProtegido)
+                        {
+                            <span class="text-muted">Rol básico protegido</span>
+                        }
+                        else if (rol.CantidadUsuarios > 0)
+                        {
+                            <span class="text-muted">Reasigna sus usuarios para editarlo o eliminarlo</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@rol.Id">Editar</a>
+                                <form asp-action="Eliminar" asp-route-id="@rol.Id" method="post" onsubmit="return confirm('¿Eliminar este rol?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="3" class="text-center text-muted">No hay roles de seguridad registrados.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

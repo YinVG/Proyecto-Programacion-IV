@@ -5,19 +5,17 @@ USE Venta_Vehiculos;
 GO
 
 -- Tabla Cliente
+-- UsuarioId se deja opcional para perfiles sin cuenta de Identity.
 
 CREATE TABLE Cliente (
     ClienteId INT PRIMARY KEY IDENTITY(1,1) NOT NULL, -- PK
-    RolId INT NOT NULL, -- FK
+    UsuarioId NVARCHAR(450) NULL, -- FK opcional a AspNetUsers.Id
     Nombre VARCHAR(20) NOT NULL,
     Apellido1 VARCHAR(20) NOT NULL,
     Apellido2 VARCHAR(20) NOT NULL,
     Correo VARCHAR(100) UNIQUE NOT NULL,
     FechaRegistro DATETIME NOT NULL,
-    Estado BIT NOT NULL,
-
-    FOREIGN KEY (RolId) 
-        REFERENCES Rol(RolId)
+    Estado BIT NOT NULL
 );
 GO
 
@@ -36,14 +34,6 @@ CREATE TABLE TipoVehiculo (
     Nombre VARCHAR(50) NOT NULL UNIQUE
 );
 GO
-
--- Catalogo Rol
-CREATE TABLE Rol (
-    RolId INT IDENTITY(1,1) PRIMARY KEY, --PK
-    Descripcion VARCHAR(50) NOT NULL UNIQUE
-);
-GO
-
 
 -- Tabla Vehiculo
 
@@ -102,4 +92,14 @@ SELECT * FROM Marca;
 SELECT * FROM TipoVehiculo;
 SELECT * FROM Vehiculo;
 SELECT * FROM Publicacion;
-SELECT * FROM Fotografia;
+SELECT * FROM Fotografia;   
+
+-- Los roles de seguridad se crean en Identity y se guardan en AspNetRoles.
+
+-- Despues de ejecutar dotnet ef database update, agregar la FK de UsuarioId:
+-- ALTER TABLE dbo.Cliente
+--     ADD CONSTRAINT FK_Cliente_AspNetUsers_UsuarioId
+--     FOREIGN KEY (UsuarioId) REFERENCES dbo.AspNetUsers(Id) ON DELETE SET NULL;
+-- CREATE UNIQUE INDEX UX_Cliente_UsuarioId ON dbo.Cliente(UsuarioId)
+--     WHERE UsuarioId IS NOT NULL;
+

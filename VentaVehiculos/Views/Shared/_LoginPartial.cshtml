@@ -1,0 +1,34 @@
+@using Microsoft.AspNetCore.Identity
+@using VentaVehiculos.Entities
+@inject UserManager<Usuario> Usuarios
+
+<ul class="navbar-nav ms-auto">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var usuario = await Usuarios.GetUserAsync(User);
+        var nombresRoles = usuario is null
+            ? "Sin rol"
+            : string.Join(", ", await Usuarios.GetRolesAsync(usuario));
+
+        <li class="nav-item">
+            <span class="nav-link text-dark">
+                @(usuario?.NombreCompleto ?? User.Identity.Name)
+                <span class="badge bg-secondary ms-1">@nombresRoles</span>
+            </span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="nav-link btn btn-link text-dark">Cerrar sesión</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Cuenta" asp-action="Registro">Registrarse</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Cuenta" asp-action="Login">Iniciar sesión</a>
+        </li>
+    }
+</ul>
