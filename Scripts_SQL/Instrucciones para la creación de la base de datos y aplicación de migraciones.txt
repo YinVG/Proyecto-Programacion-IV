@@ -1,0 +1,63 @@
+Instrucciones para la creación de la base de datos y aplicación de migraciones
+
+Para configurar correctamente la base de datos del proyecto **Tienda de Vehículos**, cada integrante debe seguir el siguiente procedimiento en su entorno local. Es importante respetar el orden de ejecución para evitar errores con las relaciones entre las tablas originales y ASP.NET Core Identity.
+
+1. Ejecutar el script inicial de SQL
+
+Primero, abrir SQL Server Management Studio (SSMS), conectarse a la instancia local de SQL Server y ejecutar el **script inicial de creación de la base de datos**.
+
+Este script se encarga de crear la base de datos `Venta_Vehiculos` y las seis tablas principales del proyecto:
+
+- Cliente
+- Marca
+- TipoVehiculo
+- Vehiculo
+- Publicacion
+- Fotografia
+
+
+
+2. Configurar la cadena de conexión
+
+Una vez creada la base de datos, abrir el archivo `appsettings.json` del proyecto y verificar que la cadena de conexión apunte a la instancia local de SQL Server.
+
+Cada integrante debe adaptar el nombre del servidor según su propia instalación.
+
+3. Ejecutar las migraciones de Entity Framework Core
+
+Abrir la terminal en la carpeta del proyecto donde se encuentra el archivo `.csproj` y ejecutar:
+
+dotnet ef database update --context VentaVehiculosDbContext
+
+
+Este comando aplica las migraciones existentes y crea las tablas correspondientes a ASP.NET Core Identity, entre ellas:
+
+- AspNetUsers
+- AspNetRoles
+- AspNetUserRoles
+- AspNetUserClaims
+- AspNetRoleClaims
+- AspNetUserLogins
+- AspNetUserTokens
+
+También registra las migraciones aplicadas en `__EFMigrationsHistory` y crea los demás elementos definidos en las migraciones.
+
+Nota: Las migraciones ya se encuentran incluidas en el repositorio. No es necesario generarlas nuevamente ni ejecutar `Add-Migration`. Cada integrante debe aplicar las migraciones en su propia base de datos local.
+
+4. Ejecutar el segundo script SQL
+
+Después de aplicar correctamente las migraciones, regresar a SQL Server Management Studio y ejecutar el segundo script SQL, correspondiente a la integración entre `Cliente` y `AspNetUsers`.
+
+Este script se encarga de:
+
+- Crear la llave foránea entre `Cliente.UsuarioId` y `AspNetUsers.Id`.
+- Configurar la acción `ON DELETE SET NULL`.
+- Crear un índice único filtrado sobre `Cliente.UsuarioId`.
+- Ejecutar consultas para verificar que la relación y el índice se hayan creado correctamente.
+
+5. Verificar la estructura de la base de datos
+
+Finalmente, comprobar en SQL Server que existan tanto las seis tablas originales como las tablas de Identity.
+
+También se deben revisar los resultados de las consultas de verificación del segundo script para confirmar que la llave foránea y el índice único filtrado estén correctamente configurados.
+

@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VentaVehiculos.Entities;
 
-namespace VentaVehiculos.Data.Configuraciones
+namespace VentaVehiculos.Data.Configurations
 
 {
     public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
