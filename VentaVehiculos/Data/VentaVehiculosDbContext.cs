@@ -23,6 +23,7 @@ namespace VentaVehiculos.Data
 
         public DbSet<Marca> Marcas { get; set; }
 
+
         public DbSet<Publicacion> Publicaciones { get; set; }
 
         public DbSet<TipoVehiculo> TipoVehiculos { get; set; }
@@ -50,17 +51,20 @@ namespace VentaVehiculos.Data
             {
                 entity.ToTable("Cliente", t => t.ExcludeFromMigrations());
                 entity.HasKey(c => c.ClienteId);
+
                 entity.HasOne(c => c.Usuario)
-                    .WithOne() // Relacion 1:1
-                    .HasForeignKey<Cliente>(c => c.UsuarioId) // Declaracion de FK
-                    .OnDelete(DeleteBehavior.SetNull); // Al borrar asigna NULO
+                    .WithOne()
+                    .HasForeignKey<Cliente>(c => c.UsuarioId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 entity.HasIndex(c => c.UsuarioId).IsUnique().HasFilter("[UsuarioId] IS NOT NULL");
-                entity.Property(c => c.Nombre).HasMaxLength(20);
-                entity.Property(c => c.Apellido1).HasMaxLength(20);
-                entity.Property(c => c.Apellido2).HasMaxLength(20);
-                entity.Property(c => c.Correo).HasMaxLength(100);
+                entity.Property(c => c.UsuarioId).HasColumnType("nvarchar(450)"); // se cambio maxlength por HasColumtype para indicar el tipo de dato y al mismo tiempo su longitud para que este igual que en sql
+                entity.Property(c => c.Nombre).HasColumnType("varchar(20)");
+                entity.Property(c => c.Apellido1).HasColumnType("varchar(20)");
+                entity.Property(c => c.Apellido2).HasColumnType("varchar(20)");
+                entity.Property(c => c.Correo).HasColumnType("varchar(100)");
                 entity.HasIndex(c => c.Correo).IsUnique();
-                entity.Property(c => c.FechaRegistro).HasColumnType("datetime2");
+                entity.Property(c => c.FechaRegistro).HasColumnType("datetime");
                 entity.Property(c => c.Estado).HasColumnType("bit");
             });
 
@@ -68,46 +72,72 @@ namespace VentaVehiculos.Data
             {
                 entity.ToTable("Marca", t => t.ExcludeFromMigrations());
                 entity.HasKey(m => m.MarcaId);
-                entity.Property(m => m.Nombre).HasMaxLength(20);
+                entity.Property(m => m.Nombre).HasColumnType("varchar(50)");
+                entity.HasIndex(m => m.Nombre).IsUnique();
             });
 
             modelBuilder.Entity<TipoVehiculo>(entity =>
             {
                 entity.ToTable("TipoVehiculo", t => t.ExcludeFromMigrations());
                 entity.HasKey(t => t.TipoVehiculoId);
-                entity.Property(t => t.Nombre).HasMaxLength(50);
+                entity.Property(t => t.Nombre).HasColumnType("varchar(50)");
+                entity.HasIndex(t => t.Nombre).IsUnique();
             });
 
             modelBuilder.Entity<Vehiculo>(entity =>
             {
                 entity.ToTable("Vehiculo", t => t.ExcludeFromMigrations());
                 entity.HasKey(v => v.VehiculoId);
-                entity.HasOne(v => v.Marca).WithMany(m => m.Vehiculos).HasForeignKey(v => v.MarcaId);
-                entity.HasOne(v => v.TipoVehiculo).WithMany(t => t.Vehiculos).HasForeignKey(v => v.TipoVehiculoId);
-                entity.Property(v => v.Modelo).HasMaxLength(20);
+
+                entity.HasOne(v => v.Marca)
+                    .WithMany(m => m.Vehiculos)
+                    .HasForeignKey(v => v.MarcaId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(v => v.TipoVehiculo)
+                    .WithMany(t => t.Vehiculos)
+                    .HasForeignKey(v => v.TipoVehiculoId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(v => v.Modelo).HasColumnType("varchar(20)");
                 entity.Property(v => v.Anio).HasColumnType("smallint");
                 entity.Property(v => v.Kilometraje).HasColumnType("int");
                 entity.Property(v => v.Precio).HasColumnType("decimal(12,2)");
-                entity.Property(v => v.Descripcion).HasMaxLength(300);
+                entity.Property(v => v.Descripcion).HasColumnType("varchar(300)");
             });
 
             modelBuilder.Entity<Publicacion>(entity =>
             {
                 entity.ToTable("Publicacion", t => t.ExcludeFromMigrations());
                 entity.HasKey(p => p.PublicacionId);
-                entity.HasOne(p => p.Cliente).WithMany(c => c.Publicaciones).HasForeignKey(p => p.ClienteId);
-                entity.HasOne(p => p.Vehiculo).WithMany(v => v.Publicaciones).HasForeignKey(p => p.VehiculoId);
-                entity.Property(p => p.FechaPublicacion).HasColumnType("datetime2");
+
+                entity.HasOne(p => p.Cliente)
+                    .WithMany(c => c.Publicaciones)
+                    .HasForeignKey(p => p.ClienteId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(p => p.Vehiculo)
+                    .WithMany(v => v.Publicaciones)
+                    .HasForeignKey(p => p.VehiculoId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(p => p.FechaPublicacion).HasColumnType("datetime");
                 entity.Property(p => p.EstadoPublicacion).HasColumnType("bit");
-                entity.Property(p => p.Titulo).HasMaxLength(50);
+                entity.Property(p => p.Titulo).HasColumnType("varchar(50)");
+
             });
 
             modelBuilder.Entity<Fotografia>(entity =>
             {
                 entity.ToTable("Fotografia", t => t.ExcludeFromMigrations());
                 entity.HasKey(f => f.FotografiaId);
-                entity.HasOne(f => f.Publicacion).WithMany(p => p.Fotografias).HasForeignKey(f => f.PublicacionId);
-                entity.Property(f => f.RutaFotografia).HasMaxLength(500);
+
+                entity.HasOne(f => f.Publicacion)
+                    .WithMany(p => p.Fotografias)
+                    .HasForeignKey(f => f.PublicacionId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(f => f.RutaFotografia).HasColumnType("varchar(500)");
             });
         }
     }
