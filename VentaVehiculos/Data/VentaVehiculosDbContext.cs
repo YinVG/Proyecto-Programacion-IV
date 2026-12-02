@@ -23,8 +23,6 @@ namespace VentaVehiculos.Data
 
         public DbSet<Marca> Marcas { get; set; }
 
-        public DbSet<Roles> RolesNegocio { get; set; }
-
         public DbSet<Publicacion> Publicaciones { get; set; }
 
         public DbSet<TipoVehiculo> TipoVehiculos { get; set; }
@@ -52,7 +50,11 @@ namespace VentaVehiculos.Data
             {
                 entity.ToTable("Cliente", t => t.ExcludeFromMigrations());
                 entity.HasKey(c => c.ClienteId);
-                entity.HasOne(c => c.Rol).WithMany(r => r.Clientes).HasForeignKey(c => c.RolId);
+                entity.HasOne(c => c.Usuario)
+                    .WithOne() // Relacion 1:1
+                    .HasForeignKey<Cliente>(c => c.UsuarioId) // Declaracion de FK
+                    .OnDelete(DeleteBehavior.SetNull); // Al borrar asigna NULO
+                entity.HasIndex(c => c.UsuarioId).IsUnique().HasFilter("[UsuarioId] IS NOT NULL");
                 entity.Property(c => c.Nombre).HasMaxLength(20);
                 entity.Property(c => c.Apellido1).HasMaxLength(20);
                 entity.Property(c => c.Apellido2).HasMaxLength(20);
@@ -74,14 +76,6 @@ namespace VentaVehiculos.Data
                 entity.ToTable("TipoVehiculo", t => t.ExcludeFromMigrations());
                 entity.HasKey(t => t.TipoVehiculoId);
                 entity.Property(t => t.Nombre).HasMaxLength(50);
-            });
-
-            modelBuilder.Entity<Roles>(entity =>
-            {
-                entity.ToTable("Rol", t => t.ExcludeFromMigrations());
-                entity.HasKey(r => r.RolId);
-                entity.Property(r => r.Descripcion).HasMaxLength(50);
-                entity.HasIndex(r => r.Descripcion).IsUnique();
             });
 
             modelBuilder.Entity<Vehiculo>(entity =>

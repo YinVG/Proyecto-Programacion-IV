@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VentaVehiculos.Models;
+namespace VentaVehiculos.ViewModels;
 
 
 // Objeto Lista de Usuarios

@@ -124,7 +124,7 @@ namespace VentaVehiculos.Migrations
                     b.ToTable("AspNetUserLogins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.`<string>", b =>
                 {
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
@@ -261,15 +261,17 @@ namespace VentaVehiculos.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("RolId")
-                        .HasColumnType("int");
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("ClienteId");
 
                     b.HasIndex("Correo")
                         .IsUnique();
 
-                    b.HasIndex("RolId");
+                    b.HasIndex("UsuarioId")
+                        .IsUnique()
+                        .HasFilter("[UsuarioId] IS NOT NULL");
 
                     b.ToTable("Cliente", null, t =>
                         {
@@ -356,30 +358,6 @@ namespace VentaVehiculos.Migrations
                     b.HasIndex("VehiculoId");
 
                     b.ToTable("Publicacion", null, t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
-            modelBuilder.Entity("VentaVehiculos.Models.Roles", b =>
-                {
-                    b.Property<int>("RolId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RolId"));
-
-                    b.Property<string>("Descripcion")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("RolId");
-
-                    b.HasIndex("Descripcion")
-                        .IsUnique();
-
-                    b.ToTable("Rol", null, t =>
                         {
                             t.ExcludeFromMigrations();
                         });
@@ -504,13 +482,12 @@ namespace VentaVehiculos.Migrations
 
             modelBuilder.Entity("VentaVehiculos.Models.Cliente", b =>
                 {
-                    b.HasOne("VentaVehiculos.Models.Roles", "Rol")
-                        .WithMany("Clientes")
-                        .HasForeignKey("RolId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("VentaVehiculos.Entities.Usuario", "Usuario")
+                        .WithOne()
+                        .HasForeignKey("VentaVehiculos.Models.Cliente", "UsuarioId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Navigation("Rol");
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("VentaVehiculos.Models.Fotografia", b =>
@@ -575,11 +552,6 @@ namespace VentaVehiculos.Migrations
             modelBuilder.Entity("VentaVehiculos.Models.Publicacion", b =>
                 {
                     b.Navigation("Fotografias");
-                });
-
-            modelBuilder.Entity("VentaVehiculos.Models.Roles", b =>
-                {
-                    b.Navigation("Clientes");
                 });
 
             modelBuilder.Entity("VentaVehiculos.Models.TipoVehiculo", b =>

@@ -14,18 +14,31 @@ namespace VentaVehiculos
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            //== SERVICIOS ==//
+
+            //USUARIOS
             builder.Services.AddScoped<UsuarioService>();
+            //ROLES
+            builder.Services.AddScoped<RolService>();
 
             // Registro del DBContext
 
             builder.Services.AddDbContext<VentaVehiculosDbContext>(options =>options.UseSqlServer(builder.Configuration.GetConnectionString("VentaVehiculos")));
 
+            // REGLAS PARA CREDENCIALES(CONTRASENAS, USUARIOS, EMAILS)
             builder.Services.AddIdentity<Usuario, IdentityRole>(options =>
             {
+                // CANTIDAD DE CARACTERES
                 options.Password.RequiredLength = 6;
+                //REQUIERE Mayusc, minusc, no alfanumericos
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
                 options.Password.RequireNonAlphanumeric = false;
+                // EMAILL UNICO
                 options.User.RequireUniqueEmail = true;
-                options.Lockout.MaxFailedAccessAttempts = 5;
+                //INTENTOS DE INGRESO
+                options.Lockout.MaxFailedAccessAttempts = 99;
+                //TIEMPO DE BLOQUEO
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
             .AddEntityFrameworkStores<VentaVehiculosDbContext>()

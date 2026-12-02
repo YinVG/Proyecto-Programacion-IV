@@ -1,24 +1,19 @@
 @using Microsoft.AspNetCore.Identity
 @using VentaVehiculos.Entities
-@using VentaVehiculos.Models
 @inject UserManager<Usuario> Usuarios
 
 <ul class="navbar-nav ms-auto">
     @if (User.Identity?.IsAuthenticated == true)
     {
         var usuario = await Usuarios.GetUserAsync(User);
-        var rol = User.IsInRole(RolesSeguridad.Administrador)
-            ? RolesSeguridad.Administrador
-            : User.IsInRole(RolesSeguridad.Empleado)
-                ? RolesSeguridad.Empleado
-                : User.IsInRole(RolesSeguridad.Cliente)
-                    ? RolesSeguridad.Cliente
-                    : "Usuario";
+        var nombresRoles = usuario is null
+            ? "Sin rol"
+            : string.Join(", ", await Usuarios.GetRolesAsync(usuario));
 
         <li class="nav-item">
             <span class="nav-link text-dark">
                 @(usuario?.NombreCompleto ?? User.Identity.Name)
-                <span class="badge bg-secondary ms-1">@rol</span>
+                <span class="badge bg-secondary ms-1">@nombresRoles</span>
             </span>
         </li>
         <li class="nav-item">

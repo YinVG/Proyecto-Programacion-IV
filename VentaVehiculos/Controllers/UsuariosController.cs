@@ -4,11 +4,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
 using VentaVehiculos.Models;
 using VentaVehiculos.Services;
+using VentaVehiculos.ViewModels;
 
 namespace VentaVehiculos.Controllers;
 
 [Authorize(Roles = RolesSeguridad.Administrador)]
-public class UsuariosController(UsuarioService usuarioService) : Controller
+public class UsuariosController( UsuarioService usuarioService, RolService rolService) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -16,9 +17,9 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
     }
 
     [HttpGet]
-    public IActionResult Crear()
+    public async Task<IActionResult> Crear()
     {
-        PrepararRoles();
+        await PrepararRolesAsync();
         ViewData["Title"] = "Crear usuario";
         return View("Form", new UsuarioFormVM());
     }
@@ -34,7 +35,7 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
 
         if (!ModelState.IsValid)
         {
-            PrepararRoles(vm.Rol);
+            await PrepararRolesAsync(vm.Rol);
             ViewData["Title"] = "Crear usuario";
             return View("Form", vm);
         }
@@ -43,7 +44,7 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
         if (!resultado.Exitoso)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
-            PrepararRoles(vm.Rol);
+            await PrepararRolesAsync(vm.Rol);
             ViewData["Title"] = "Crear usuario";
             return View("Form", vm);
         }
@@ -61,7 +62,7 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
             return NotFound();
         }
 
-        PrepararRoles(vm.Rol);
+        await PrepararRolesAsync(vm.Rol);
         ViewData["Title"] = "Editar usuario";
         return View("Form", vm);
     }
@@ -73,7 +74,7 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
         vm.Id = id;
         if (!ModelState.IsValid)
         {
-            PrepararRoles(vm.Rol);
+            await PrepararRolesAsync(vm.Rol);
             ViewData["Title"] = "Editar usuario";
             return View("Form", vm);
         }
@@ -83,7 +84,7 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
         if (!resultado.Exitoso)
         {
             ModelState.AddModelError(string.Empty, resultado.Mensaje);
-            PrepararRoles(vm.Rol);
+            await PrepararRolesAsync(vm.Rol);
             ViewData["Title"] = "Editar usuario";
             return View("Form", vm);
         }
@@ -112,15 +113,9 @@ public class UsuariosController(UsuarioService usuarioService) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private void PrepararRoles(string? seleccionado = null)
+    private async Task PrepararRolesAsync(string? seleccionado = null)
     {
-        ViewBag.Roles = new SelectList(
-            new[]
-            {
-                RolesSeguridad.Administrador,
-                RolesSeguridad.Empleado,
-                RolesSeguridad.Cliente
-            },
-            seleccionado);
+        var nombresRoles = await rolService.ListarNombresAsync();
+        ViewBag.Roles = new SelectList(nombresRoles, seleccionado);
     }
 }

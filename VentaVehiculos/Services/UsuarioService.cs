@@ -3,26 +3,33 @@ using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Data;
 using VentaVehiculos.Entities;
 using VentaVehiculos.Models;
+using VentaVehiculos.ViewModels;
 
 namespace VentaVehiculos.Services;
 
 /**
 * Servicio para gestionar Usuarios por medio de AspNetCore.Identity
+
+La tabla de Usuarios creada por AspNetCore.Identity contiene:
+
+Id	nvarchar(450)	Identificador único del usuario (PK).
+UserName	nvarchar(256)	Nombre de usuario.
+NormalizedUserName	nvarchar(256)	Nombre de usuario normalizado para búsquedas.
+Email	nvarchar(256)	Correo electrónico.
+NormalizedEmail	nvarchar(256)	Correo normalizado para búsquedas.
+EmailConfirmed	bit	Indica si el correo fue confirmado.
+PasswordHash	nvarchar(max)	Hash de la contraseña.
+SecurityStamp	nvarchar(max)	Sello utilizado para la validación de sesiones.
+ConcurrencyStamp	nvarchar(max)	Identificador para controlar modificaciones concurrentes.
+PhoneNumber	nvarchar(max)	Número telefónico.
+PhoneNumberConfirmed	bit	Indica si el teléfono fue confirmado.
+TwoFactorEnabled	bit	Indica si está habilitada la autenticación de dos factores.
+LockoutEnd	datetimeoffset(7)	Fecha y hora de finalización del bloqueo.
+LockoutEnabled	bit	Indica si la cuenta admite bloqueos.
+AccessFailedCount	int	Cantidad de intentos fallidos de autenticación
 */
-public class UsuarioService(
-    UserManager<Usuario> usuarios,
-    RoleManager<IdentityRole> roles,
-    VentaVehiculosDbContext db)
+public class UsuarioService( UserManager<Usuario> usuarios, RoleManager<IdentityRole> roles, VentaVehiculosDbContext db)
 {
-
-    // Inovcacion de Admitidos desde la Clase RolesSeguridad. 
-    private static readonly string[] RolesPermitidos =
-    [
-        RolesSeguridad.Administrador,
-        RolesSeguridad.Empleado,
-        RolesSeguridad.Cliente
-    ];
-
     // Listar Usuarios
     public async Task<List<UsuarioListaVM>> ListarAsync()
     {
@@ -69,25 +76,28 @@ public class UsuarioService(
     // Crear Usuarios
     public async Task<Resultado> CrearAsync(UsuarioFormVM vm)
     {
+        //Validar datos
         var datos = ValidarDatos(vm);
         if (datos is not null)
         {
             return datos;
         }
-
+        // Validar el rol asociado al usuario
         var validacion = await ValidarRolAsync(vm.Rol);
         if (validacion is not null)
         {
             return validacion;
         }
 
+        // Tiene Contraseña
         if (string.IsNullOrWhiteSpace(vm.Password))
         {
             return Resultado.Fallido("La contraseña es obligatoria al crear un usuario.");
         }
-
+        // Iniciar Transaccion
         await using var transaccion = await db.Database.BeginTransactionAsync();
         var email = vm.Email.Trim();
+        // Nuevo Usuario - NewEmptyEntity
         var usuario = new Usuario
         {
             UserName = email,
@@ -139,7 +149,7 @@ public class UsuarioService(
         var cambiaRol = rolesAnteriores.Count != 1
             || !rolesAnteriores.Contains(vm.Rol, StringComparer.OrdinalIgnoreCase);
 
-        if (EsMismoUsuario(id, idActual) && cambiaRol)
+        if (string.Equals(id, idActual, StringComparison.Ordinal) && cambiaRol)
         {
             return Resultado.Fallido("No puedes cambiar tu propio rol.");
         }
@@ -196,30 +206,30 @@ public class UsuarioService(
     // Bloqueo de Usuarios
     public async Task<Resultado> CambiarBloqueoAsync(string id, string idActual)
     {
-        if (EsMismoUsuario(id, idActual))
+        // NO Bloquearte a ti mismo
+        if (string.Equals(id, idActual, StringComparison.Ordinal))
         {
             return Resultado.Fallido("No puedes bloquear tu propia cuenta.");
         }
-
+        // Obtenemos al usuario
         var usuario = await usuarios.FindByIdAsync(id);
         if (usuario is null)
         {
             return Resultado.Fallido("No se encontró el usuario.");
         }
-
+        // ACCESO A LA BD POR MEDIO DE TRANSACCIONES - BEGIN - COMMIT
         await using var transaccion = await db.Database.BeginTransactionAsync();
-        var bloqueado = usuario.LockoutEnd > DateTimeOffset.UtcNow;
-
+        // Validar que su tiempo de bloqueo haya pasados
+        var estaBloqueado = usuario.LockoutEnd > DateTimeOffset.UtcNow;
+        // Metodo Integrado de UserManager
         var habilitado = await usuarios.SetLockoutEnabledAsync(usuario, true);
         if (!habilitado.Succeeded)
         {
             await transaccion.RollbackAsync();
             return Errores(habilitado);
         }
-
-        var fechaBloqueo = await usuarios.SetLockoutEndDateAsync(
-            usuario,
-            bloqueado ? null : DateTimeOffset.MaxValue);
+        // Asignar nueva fecha al bloqueo
+        var fechaBloqueo = await usuarios.SetLockoutEndDateAsync( estaBloqueado ? null : DateTimeOffset.MaxValue);
         if (!fechaBloqueo.Succeeded)
         {
             await transaccion.RollbackAsync();
@@ -245,15 +255,13 @@ public class UsuarioService(
         }
 
         await transaccion.CommitAsync();
-        return Resultado.Correcto(bloqueado
-            ? "La cuenta se desbloqueó correctamente."
-            : "La cuenta se bloqueó correctamente.");
+        return Resultado.Correcto(bloqueado ? "La cuenta se desbloqueó correctamente." : "La cuenta se bloqueó correctamente.");
     }
 
     // Eliminacion de Usuarios
     public async Task<Resultado> EliminarAsync(string id, string idActual)
     {
-        if (EsMismoUsuario(id, idActual))
+        if (string.Equals(id, idActual, StringComparison.Ordinal))
         {
             return Resultado.Fallido("No puedes eliminar tu propia cuenta.");
         }
@@ -273,11 +281,12 @@ public class UsuarioService(
     // Validacion de Roles
     private async Task<Resultado?> ValidarRolAsync(string rol)
     {
-        if (!RolesPermitidos.Contains(rol, StringComparer.OrdinalIgnoreCase))
+        // No rol vacio
+        if (string.IsNullOrWhiteSpace(rol))
         {
             return Resultado.Fallido("El rol seleccionado no es válido.");
         }
-
+        // Rol exise en BD
         if (!await roles.RoleExistsAsync(rol))
         {
             return Resultado.Fallido("El rol seleccionado no está creado en Identity.");
@@ -286,7 +295,7 @@ public class UsuarioService(
         return null;
     }
 
-    // Manejo de Errores
+    // Validar Datos que no pueden estar vacios.
     private static Resultado? ValidarDatos(UsuarioFormVM vm)
     {
         if (string.IsNullOrWhiteSpace(vm.NombreCompleto))
@@ -301,10 +310,6 @@ public class UsuarioService(
 
         return null;
     }
-
-    // Validar Usuario
-    private static bool EsMismoUsuario(string id, string idActual) =>
-        string.Equals(id, idActual, StringComparison.Ordinal);
 
     //Encapsulamiento de Errores
     private static Resultado Errores(IdentityResult resultado) =>
