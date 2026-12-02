@@ -124,7 +124,7 @@ namespace VentaVehiculos.Migrations
                     b.ToTable("AspNetUserLogins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.`<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
                 {
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
@@ -185,7 +185,8 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("NombreCompleto")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -237,29 +238,25 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("Apellido1")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("Apellido2")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("Correo")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("varchar(100)");
 
                     b.Property<bool>("Estado")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("FechaRegistro")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("UsuarioId")
                         .HasColumnType("nvarchar(450)");
@@ -292,8 +289,7 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("RutaFotografia")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("varchar(500)");
 
                     b.HasKey("FotografiaId");
 
@@ -315,10 +311,12 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("varchar(50)");
 
                     b.HasKey("MarcaId");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
 
                     b.ToTable("Marca", null, t =>
                         {
@@ -341,12 +339,11 @@ namespace VentaVehiculos.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("FechaPublicacion")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime");
 
                     b.Property<string>("Titulo")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("varchar(50)");
 
                     b.Property<int>("VehiculoId")
                         .HasColumnType("int");
@@ -373,10 +370,12 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("varchar(50)");
 
                     b.HasKey("TipoVehiculoId");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
 
                     b.ToTable("TipoVehiculo", null, t =>
                         {
@@ -397,8 +396,7 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("Descripcion")
                         .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
+                        .HasColumnType("varchar(300)");
 
                     b.Property<int>("Kilometraje")
                         .HasColumnType("int");
@@ -408,8 +406,7 @@ namespace VentaVehiculos.Migrations
 
                     b.Property<string>("Modelo")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("varchar(20)");
 
                     b.Property<decimal>("Precio")
                         .HasColumnType("decimal(12,2)");
@@ -495,7 +492,7 @@ namespace VentaVehiculos.Migrations
                     b.HasOne("VentaVehiculos.Models.Publicacion", "Publicacion")
                         .WithMany("Fotografias")
                         .HasForeignKey("PublicacionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Publicacion");
@@ -506,13 +503,13 @@ namespace VentaVehiculos.Migrations
                     b.HasOne("VentaVehiculos.Models.Cliente", "Cliente")
                         .WithMany("Publicaciones")
                         .HasForeignKey("ClienteId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("VentaVehiculos.Models.Vehiculo", "Vehiculo")
                         .WithMany("Publicaciones")
                         .HasForeignKey("VehiculoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Cliente");
@@ -525,13 +522,13 @@ namespace VentaVehiculos.Migrations
                     b.HasOne("VentaVehiculos.Models.Marca", "Marca")
                         .WithMany("Vehiculos")
                         .HasForeignKey("MarcaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("VentaVehiculos.Models.TipoVehiculo", "TipoVehiculo")
                         .WithMany("Vehiculos")
                         .HasForeignKey("TipoVehiculoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Marca");
