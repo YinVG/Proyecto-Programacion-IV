@@ -26,6 +26,17 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+
+                        <!-- Acceso al catálogo de marcas en el nvar-->
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Marcas"
+                               asp-action="Index">
+                                Marcas
+                            </a>
+                        </li>
+
                         @if (User.IsInRole(RolesSeguridad.Administrador))
                         {
                             <li class="nav-item">

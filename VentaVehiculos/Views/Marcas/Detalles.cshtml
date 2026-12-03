@@ -1,0 +1,44 @@
+﻿@model VentaVehiculos.Models.Marca
+
+@{
+    ViewData["Title"] = "Detalles de marca";
+}
+
+<h1>Detalles de marca</h1>
+
+<!-- Muestra la información de la marca seleccionada -->
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <!-- Identificador de la marca -->
+            <dt class="col-sm-3">
+                @Html.DisplayNameFor(model => model.MarcaId)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.MarcaId)
+            </dd>
+
+            <!-- Nombre de la marca -->
+            <dt class="col-sm-3">
+                @Html.DisplayNameFor(model => model.Nombre)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Nombre)
+            </dd>
+
+            <!-- Cantidad de vehículos asociados -->
+            <dt class="col-sm-3">
+                Vehículos registrados
+            </dt>
+            <dd class="col-sm-9">
+                @Model.Vehiculos.Count
+            </dd>
+
+        </dl>
+
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+    </div>
+</div>

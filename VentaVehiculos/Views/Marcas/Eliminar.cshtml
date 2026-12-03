@@ -1,0 +1,45 @@
+﻿@model VentaVehiculos.Models.Marca
+
+@{
+    ViewData["Title"] = "Eliminar marca";
+}
+
+<h1>Eliminar marca</h1>
+
+<!-- Advertencia antes de eliminar el registro -->
+<div class="alert alert-danger">
+    ¿Está seguro de que desea eliminar esta marca?
+</div>
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <!-- Identificador de la marca -->
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9">@Model.MarcaId</dd>
+
+            <!-- Nombre de la marca -->
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">@Model.Nombre</dd>
+
+        </dl>
+
+        <!-- Envía la confirmación al método POST Eliminar -->
+        <form asp-action="Eliminar" method="post">
+
+            <input type="hidden" asp-for="MarcaId" />
+
+            <button type="submit" class="btn btn-danger">
+                Confirmar eliminación
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+</div>
