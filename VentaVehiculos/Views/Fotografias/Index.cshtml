@@ -1,0 +1,23 @@
+﻿@model IEnumerable<VentaVehiculos.Models.Fotografia>
+
+<h2>Fotografías registradas</h2>
+
+@foreach (var fotografia in Model)
+{
+    <div class="card mb-3 p-3">
+
+        <p>Fotografía: @fotografia.FotografiaId</p>
+
+        <p>Publicación: @fotografia.PublicacionId</p>
+
+        <img src="@fotografia.RutaFotografia"
+             width="250"
+             alt="Fotografía del vehículo" />
+
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <p>No hay fotografías registradas.</p>
+}
