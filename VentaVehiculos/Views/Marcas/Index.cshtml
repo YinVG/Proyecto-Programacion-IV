@@ -1,0 +1,27 @@
+﻿@model IEnumerable<VentaVehiculos.Models.Marca>
+
+<div> 
+<h1>Listado de marcas</h1>
+</div>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var marca in Model)
+        {
+            <tr>
+                <td>@marca.MarcaId</td>
+                <td>@marca.Nombre</td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
