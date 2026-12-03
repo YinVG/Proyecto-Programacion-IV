@@ -12,5 +12,7 @@ namespace VentaVehiculos.Controllers
             var fotografias = await servicio.ListarAsync();
             return View(fotografias);
         }
+
+        
     }
 }

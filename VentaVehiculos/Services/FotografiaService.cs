@@ -12,7 +12,15 @@ namespace VentaVehiculos.Services
             return await context.Fotografias.ToListAsync();
 
 
+
         }
+
+        public async Task<bool> ExistePublicacionAsync(int publicacionId)
+        {
+            return await context.Publicaciones.AnyAsync(
+                p => p.PublicacionId == publicacionId);
+        }
+
 
     }
 }
