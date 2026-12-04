@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Data;
 using VentaVehiculos.Models;
+using VentaVehiculos.ViewModels;
 
 namespace VentaVehiculos.Services
 {

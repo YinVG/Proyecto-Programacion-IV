@@ -30,6 +30,21 @@ namespace VentaVehiculos.Controllers
 
             return View(modelo);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(FotografiaCreateViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(modelo);
+            }
+            var existe = await servicio.ExistePublicacionAsync(modelo.PublicacionId);
+            if (!existe)
+            {
+                return NotFound();
+            }
+            return View(modelo);
+        }
 
     }
 }
