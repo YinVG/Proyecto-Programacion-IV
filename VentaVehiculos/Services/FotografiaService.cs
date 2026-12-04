@@ -63,23 +63,37 @@ namespace VentaVehiculos.Services
             var rutaCompleta = Path.Combine(carpetaImagenes, nombreArchivo);
             var rutaPublica = $"/imagenes/{nombreArchivo}";
 
-            Directory.CreateDirectory(carpetaImagenes);
+            bool archivoCreado = false;
 
-            using (var archivo = new FileStream(rutaCompleta, FileMode.CreateNew))
+            try
             {
-                await modelo.Archivo.CopyToAsync(archivo);
+                return Resultado.Correcto("La fotografía se guardó correctamente.");
+
+
+                Directory.CreateDirectory(carpetaImagenes);
+
+                using (var archivo = new FileStream(rutaCompleta, FileMode.CreateNew))
+                {
+                    archivoCreado = true;
+                    await modelo.Archivo.CopyToAsync(archivo);
+                }
+
+                var fotografia = new Fotografia
+                {
+                    PublicacionId = modelo.PublicacionId,
+                    RutaFotografia = rutaPublica
+                };
+                context.Fotografias.Add(fotografia);
+                await context.SaveChangesAsync();
+                return Resultado.Correcto("La fotografía se guardó correctamente.");
+
             }
-
-            var fotografia = new Fotografia
+            catch (Exception ex)
             {
-                PublicacionId = modelo.PublicacionId,
-                RutaFotografia = rutaPublica
-            };
-            context.Fotografias.Add(fotografia);
-            await context.SaveChangesAsync();
-            return Resultado.Correcto("La fotografía se guardó correctamente.");
-
-
+                System.IO.File.Exists(rutaCompleta);
+                System.IO.File.Delete(rutaCompleta);
+            }
+            return Resultado.Fallido("No se pudo guardar la fotografía.");
         }
 
 
