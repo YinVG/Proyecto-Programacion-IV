@@ -70,7 +70,15 @@ namespace VentaVehiculos.Services
                 await modelo.Archivo.CopyToAsync(archivo);
             }
 
-            return Resultado.Fallido("Almacenamiento pendiente de integración.");
+            var fotografia = new Fotografia
+            {
+                PublicacionId = modelo.PublicacionId,
+                RutaFotografia = rutaPublica
+            };
+            context.Fotografias.Add(fotografia);
+            await context.SaveChangesAsync();
+            return Resultado.Correcto("La fotografía se guardó correctamente.");
+
 
         }
 
