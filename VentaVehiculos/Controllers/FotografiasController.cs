@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using VentaVehiculos.Services;
 using VentaVehiculos.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace VentaVehiculos.Controllers
 {
@@ -13,6 +15,8 @@ namespace VentaVehiculos.Controllers
             var fotografias = await servicio.ListarAsync();
             return View(fotografias);
         }
+
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> Create(int publicacionId)
         {
@@ -30,12 +34,22 @@ namespace VentaVehiculos.Controllers
 
             return View(modelo);
         }
+
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(FotografiaCreateViewModel modelo)
         {
             if (!ModelState.IsValid)
             {
+                
+                    return View(modelo);
+               
+            }
+            var resultado = await servicio.CrearAsync(modelo);
+            if (!resultado.Exitoso)
+            {
+                ModelState.AddModelError("Archivo", resultado.Mensaje);
                 return View(modelo);
             }
             var existe = await servicio.ExistePublicacionAsync(modelo.PublicacionId);
@@ -43,7 +57,10 @@ namespace VentaVehiculos.Controllers
             {
                 return NotFound();
             }
-            return View(modelo);
+
+            var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            return RedirectToAction("Index");
         }
 
     }
