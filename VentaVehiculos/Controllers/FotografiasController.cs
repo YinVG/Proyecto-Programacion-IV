@@ -1,30 +1,46 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using VentaVehiculos.Services;
-using VentaVehiculos.ViewModels;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using VentaVehiculos.Services;
+using VentaVehiculos.ViewModels;
 
 namespace VentaVehiculos.Controllers
 {
-    public class FotografiasController (FotografiaService servicio) : Controller
+    public class FotografiasController(
+        FotografiaService servicio) : Controller
     {
-
-
+        // READ - Listar fotografías
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var fotografias = await servicio.ListarAsync();
+
             return View(fotografias);
         }
 
+        // GET CREATE - Mostrar formulario
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> Create(int publicacionId)
         {
-            var existe = await servicio.ExistePublicacionAsync(publicacionId);
+            var existe = await servicio.ExistePublicacionAsync(
+                publicacionId);
 
             if (!existe)
             {
                 return NotFound();
+            }
+
+            // Verificar propietario
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    publicacionId, usuarioId))
+            {
+                return Forbid();
             }
 
             var modelo = new FotografiaCreateViewModel
@@ -35,33 +51,120 @@ namespace VentaVehiculos.Controllers
             return View(modelo);
         }
 
+        // POST CREATE - Guardar fotografía
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(FotografiaCreateViewModel modelo)
+        public async Task<IActionResult> Create(
+            FotografiaCreateViewModel modelo)
         {
+            // Validar formulario
             if (!ModelState.IsValid)
             {
-                
-                    return View(modelo);
-               
-            }
-            var resultado = await servicio.CrearAsync(modelo);
-            if (!resultado.Exitoso)
-            {
-                ModelState.AddModelError("Archivo", resultado.Mensaje);
                 return View(modelo);
             }
-            var existe = await servicio.ExistePublicacionAsync(modelo.PublicacionId);
+
+            // Verificar publicación
+            var existe = await servicio.ExistePublicacionAsync(
+                modelo.PublicacionId);
+
             if (!existe)
             {
                 return NotFound();
             }
 
-            var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            // Verificar propietario
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    modelo.PublicacionId, usuarioId))
+            {
+                return Forbid();
+            }
+
+            // Guardar fotografía mediante el servicio
+            var resultado = await servicio.CrearAsync(modelo);
+
+            if (!resultado.Exitoso)
+            {
+                ModelState.AddModelError(
+                    "Archivo", resultado.Mensaje);
+
+                return View(modelo);
+            }
 
             return RedirectToAction("Index");
         }
 
+        // GET DELETE - Mostrar confirmación
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            // Buscar fotografía
+            var fotografia = await servicio.ObtenerAsync(id);
+
+            if (fotografia == null)
+            {
+                return NotFound();
+            }
+
+            // Verificar propietario
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    fotografia.PublicacionId, usuarioId))
+            {
+                return Forbid();
+            }
+
+            return View(fotografia);
+        }
+
+        // POST DELETE - Confirmar eliminación
+        [Authorize]
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(
+            int FotografiaId)
+        {
+            // Buscar fotografía
+            var fotografia = await servicio.ObtenerAsync(
+                FotografiaId);
+
+            if (fotografia == null)
+            {
+                return NotFound();
+            }
+
+            // Verificar propietario
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    fotografia.PublicacionId, usuarioId))
+            {
+                return Forbid();
+            }
+
+            // Eliminar mediante el servicio
+            var resultado = await servicio.EliminarAsync(
+                FotografiaId, usuarioId);
+
+            if (!resultado.Exitoso)
+            {
+                ModelState.AddModelError(
+                    string.Empty, resultado.Mensaje);
+
+                return View("Delete", fotografia);
+            }
+
+            return RedirectToAction("Index");
+        }
     }
 }
