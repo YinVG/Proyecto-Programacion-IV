@@ -6,6 +6,8 @@
 
 <h1>@ViewData["Title"]</h1>
 
-<form asp-action="Crear" method="post">
+<form asp-action="Crear"
+      method="post"
+      enctype="multipart/form-data">
     <partial name="_Formulario" model="Model" />
 </form>

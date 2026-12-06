@@ -48,6 +48,14 @@
     <span asp-validation-for="Descripcion" class="text-danger"></span>
 </div>
 
+<div class="mb-3">
+    <label asp-for="Fotografia" class="form-label"></label>
+    <input asp-for="Fotografia"
+           type="file"
+           class="form-control"
+           accept=".jpg,.jpeg,.png" />
+</div>
+
 <button type="submit" class="btn btn-primary">Guardar</button>
 
 <a asp-controller="Publicacion"

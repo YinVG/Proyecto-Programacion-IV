@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -14,7 +13,8 @@ namespace VentaVehiculos.Controllers;
 [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
 public class VehiculosController(
     VentaVehiculosDbContext context,
-    UserManager<Usuario> userManager) : Controller
+    UserManager<Usuario> userManager,
+    IWebHostEnvironment environment) : Controller
 {
     [HttpGet]
     public IActionResult Index()
@@ -367,6 +367,51 @@ public class VehiculosController(
                 context.Publicaciones.Add(publicacion);
 
                 await context.SaveChangesAsync();
+
+                // Guardar fotografía si el usuario seleccionó una.
+                if (formulario.Fotografia is { Length: > 0 })
+                {
+                    var extension = Path.GetExtension(formulario.Fotografia.FileName)
+                        .ToLowerInvariant();
+
+                    var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png" };
+
+                    if (!extensionesPermitidas.Contains(extension) ||
+                        formulario.Fotografia.Length > 5 * 1024 * 1024)
+                    {
+                        ModelState.AddModelError(
+                            nameof(formulario.Fotografia),
+                            "Seleccione una imagen JPG o PNG de máximo 5 MB.");
+
+                        await transaction.RollbackAsync();
+                        return View(formulario);
+                    }
+
+                    var carpeta = Path.Combine(
+                        environment.WebRootPath,
+                        "uploads",
+                        "vehiculos");
+
+                    Directory.CreateDirectory(carpeta);
+
+                    var nombreArchivo = $"{Guid.NewGuid()}{extension}";
+                    var rutaFisica = Path.Combine(carpeta, nombreArchivo);
+
+                    await using (var stream = new FileStream(rutaFisica, FileMode.Create))
+                    {
+                        await formulario.Fotografia.CopyToAsync(stream);
+                    }
+
+                    var fotografia = new Fotografia
+                    {
+                        PublicacionId = publicacion.PublicacionId,
+                        RutaFotografia = $"/uploads/vehiculos/{nombreArchivo}"
+                    };
+
+                    context.Fotografias.Add(fotografia);
+
+                    await context.SaveChangesAsync();
+                }
             }
 
             await transaction.CommitAsync();

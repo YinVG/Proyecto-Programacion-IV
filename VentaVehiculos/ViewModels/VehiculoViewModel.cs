@@ -1,10 +1,14 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace VentaVehiculos.ViewModels;
 
 public class VehiculoViewModel : IValidatableObject
 {
+    [Display(Name = "Fotografía del vehículo")]
+    public IFormFile? Fotografia { get; set; }
+
     [Required(ErrorMessage = "Ingrese la marca.")]
     [StringLength(50, ErrorMessage = "La marca admite hasta 50 caracteres.")]
     [Display(Name = "Marca")]

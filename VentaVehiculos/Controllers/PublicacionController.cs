@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
 using VentaVehiculos.Data;
 using VentaVehiculos.Entities;
 using VentaVehiculos.Models;
@@ -33,6 +34,7 @@ namespace VentaVehiculos.Controllers
                     .ThenInclude(v => v.Marca)
                 .Include(p => p.Vehiculo)
                     .ThenInclude(v => v.TipoVehiculo)
+                .Include(p => p.Fotografias)
                 .AsQueryable();
 
             if (!esAdministrador)
@@ -212,19 +214,27 @@ namespace VentaVehiculos.Controllers
 
             try
             {
-                // Eliminar primero la publicación.
+                // Obtener las fotografías asociadas a la publicación.
+                var fotografias = await _context.Fotografias
+                    .Where(f => f.PublicacionId == publicacion.PublicacionId)
+                    .ToListAsync();
+
+                // Eliminar primero los registros de fotografías.
+                _context.Fotografias.RemoveRange(fotografias);
+
+                // Eliminar después la publicación.
                 _context.Publicaciones.Remove(publicacion);
 
-                // Eliminar después el vehículo asociado.
+                // Eliminar finalmente el vehículo asociado.
                 _context.Vehiculos.Remove(vehiculo);
 
                 await _context.SaveChangesAsync();
 
-                // Confirmar ambas eliminaciones.
+                // Confirmar las eliminaciones.
                 await transaction.CommitAsync();
 
                 TempData["Ok"] =
-                    "La publicación y el vehículo asociado se eliminaron correctamente.";
+                    "La publicación, sus fotografías y el vehículo asociado se eliminaron correctamente.";
 
                 return RedirectToAction(nameof(Index));
             }
