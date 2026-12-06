@@ -1,0 +1,10 @@
+﻿@model VehiculoViewModel
+@{
+    ViewData["Title"] = "Editar vehículo";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="Editar" asp-route-id="@ViewData["VehiculoId"]" method="post">
+    <partial name="_Formulario" model="Model" />
+</form> 

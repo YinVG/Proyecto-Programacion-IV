@@ -1,0 +1,17 @@
+﻿@model Vehiculo
+@{
+    ViewData["Title"] = "Detalles del vehículo";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<partial name="_Datos" model="Model" />
+
+@if (User.IsInRole(RolesSeguridad.Administrador))
+{
+    <a asp-action="Editar" asp-route-id="@Model.VehiculoId" class="btn btn-primary">
+        Editar
+    </a>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

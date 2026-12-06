@@ -1,0 +1,10 @@
+﻿@model VehiculoViewModel
+@{
+    ViewData["Title"] = "Registrar vehículo";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="Crear" method="post">
+    <partial name="_Formulario" model="Model" />
+</form>

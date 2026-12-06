@@ -1,0 +1,24 @@
+﻿@model Vehiculo
+
+<dl class="row">
+    <dt class="col-sm-3">Marca</dt>
+    <dd class="col-sm-9">@Model.Marca.Nombre</dd>
+
+    <dt class="col-sm-3">Modelo</dt>
+    <dd class="col-sm-9">@Model.Modelo</dd>
+
+    <dt class="col-sm-3">Tipo de vehículo</dt>
+    <dd class="col-sm-9">@Model.TipoVehiculo.Nombre</dd>
+
+    <dt class="col-sm-3">Año</dt>
+    <dd class="col-sm-9">@Model.Anio</dd>
+
+    <dt class="col-sm-3">Kilometraje</dt>
+    <dd class="col-sm-9">@Model.Kilometraje.ToString("N0") km</dd>
+
+    <dt class="col-sm-3">Precio</dt>
+    <dd class="col-sm-9">@Model.Precio.ToString("N2")</dd>
+
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9">@Model.Descripcion</dd>
+</dl>
