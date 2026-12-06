@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Data;
 using VentaVehiculos.Entities;
@@ -22,7 +23,7 @@ namespace VentaVehiculos.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? marcaId, int? tipoVehiculoId)
         {
             var esAdministrador = User.IsInRole(RolesSeguridad.Administrador);
 
@@ -39,6 +40,30 @@ namespace VentaVehiculos.Controllers
                 publicaciones = publicaciones
                     .Where(p => p.EstadoPublicacion);
             }
+
+            if (marcaId.HasValue)
+            {
+                publicaciones = publicaciones
+                    .Where(p => p.Vehiculo.MarcaId == marcaId.Value);
+            }
+
+            if (tipoVehiculoId.HasValue)
+            {
+                publicaciones = publicaciones
+                    .Where(p => p.Vehiculo.TipoVehiculoId == tipoVehiculoId.Value);
+            }
+
+            ViewBag.Marcas = new SelectList(
+                await _context.Marcas.OrderBy(m => m.Nombre).ToListAsync(),
+                "MarcaId",
+                "Nombre",
+                marcaId);
+
+            ViewBag.TiposVehiculo = new SelectList(
+                await _context.TipoVehiculos.OrderBy(t => t.Nombre).ToListAsync(),
+                "TipoVehiculoId",
+                "Nombre",
+                tipoVehiculoId);
 
             return View(await publicaciones.ToListAsync());
         }
@@ -86,11 +111,13 @@ namespace VentaVehiculos.Controllers
             return View(publicacion);
         }
 
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
         public async Task<IActionResult> Editar(
-            int id, string titulo, bool estadoPublicacion)
+            int id, string titulo, bool? estadoPublicacion)
         {
             var publicacion = await _context.Publicaciones
                 .FirstOrDefaultAsync(p => p.PublicacionId == id);
@@ -104,24 +131,37 @@ namespace VentaVehiculos.Controllers
             if (string.IsNullOrWhiteSpace(titulo) || titulo.Trim().Length > 50)
             {
                 ModelState.AddModelError(
-                    "titulo",
+                    "Titulo",
                     "El título es obligatorio y debe tener máximo 50 caracteres.");
             }
 
+            if (User.IsInRole(RolesSeguridad.Administrador) &&
+                estadoPublicacion == null)
+            {
+                ModelState.AddModelError(
+                    "estadoPublicacion",
+                    "No se recibió el estado de la publicación.");
+            }
+
             if (!ModelState.IsValid)
+            {
+                publicacion.Titulo = titulo ?? publicacion.Titulo;
                 return View(publicacion);
+            }
 
             publicacion.Titulo = titulo.Trim();
 
             if (User.IsInRole(RolesSeguridad.Administrador))
             {
-                publicacion.EstadoPublicacion = estadoPublicacion;
+                publicacion.EstadoPublicacion = estadoPublicacion!.Value;
             }
 
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
+
+
 
         [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
         public async Task<IActionResult> Eliminar(int? id)

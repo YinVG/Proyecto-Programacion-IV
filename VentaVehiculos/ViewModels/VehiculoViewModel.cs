@@ -1,16 +1,19 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 
 namespace VentaVehiculos.ViewModels;
 
 public class VehiculoViewModel : IValidatableObject
 {
     [Display(Name = "Marca")]
-    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una marca.")]
-    public int MarcaId { get; set; }
+    [Required(ErrorMessage = "Ingrese la marca.")]
+    [StringLength(50, ErrorMessage = "La marca admite hasta 50 caracteres.")]
+    public string MarcaNombre { get; set; } = string.Empty;
 
     [Display(Name = "Tipo de vehículo")]
-    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un tipo de vehículo.")]
-    public int TipoVehiculoId { get; set; }
+    [Required(ErrorMessage = "Ingrese el tipo de vehículo.")]
+    [StringLength(50, ErrorMessage = "El tipo de vehículo admite hasta 50 caracteres.")]
+    public string TipoVehiculoNombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Ingrese el modelo.")]
     [StringLength(20, ErrorMessage = "El modelo admite hasta 20 caracteres.")]

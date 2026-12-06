@@ -3,19 +3,15 @@
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
 <div class="mb-3">
-    <label asp-for="MarcaId" class="form-label"></label>
-    <select asp-for="MarcaId" asp-items="@(ViewData["Marcas"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select">
-        <option value="0">Seleccione una marca</option>
-    </select>
-    <span asp-validation-for="MarcaId" class="text-danger"></span>
+    <label asp-for="MarcaNombre" class="form-label"></label>
+    <input asp-for="MarcaNombre" class="form-control" maxlength="30" />
+    <span asp-validation-for="MarcaNombre" class="text-danger"></span>
 </div>
 
 <div class="mb-3">
-    <label asp-for="TipoVehiculoId" class="form-label"></label>
-    <select asp-for="TipoVehiculoId" asp-items="@(ViewData["TiposVehiculo"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select">
-        <option value="0">Seleccione un tipo de vehículo</option>
-    </select>
-    <span asp-validation-for="TipoVehiculoId" class="text-danger"></span>
+    <label asp-for="TipoVehiculoNombre" class="form-label"></label>
+    <input asp-for="TipoVehiculoNombre" class="form-control" maxlength="50" />
+    <span asp-validation-for="TipoVehiculoNombre" class="text-danger"></span>
 </div>
 
 <div class="mb-3">
@@ -49,4 +45,4 @@
 </div>
 
 <button type="submit" class="btn btn-primary">Guardar</button>
-<a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+<a asp-controller="Publicacion" asp-action="Index" class="btn btn-secondary">Cancelar</a>
