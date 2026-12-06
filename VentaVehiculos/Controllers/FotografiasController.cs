@@ -163,7 +163,7 @@ namespace VentaVehiculos.Controllers
 
                 return View("Delete", fotografia);
             }
-
+            TempData["Mensaje"] = resultado.Mensaje;
             return RedirectToAction("Index");
         }
 
@@ -242,6 +242,43 @@ namespace VentaVehiculos.Controllers
             }
 
             TempData["Mensaje"] = resultado.Mensaje;
+            return RedirectToAction("Index");
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EstablecerPrincipal(int id)
+        {
+            var fotografia = await servicio.ObtenerAsync(id);
+
+            if (fotografia == null)
+            {
+                return NotFound();
+            }
+
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    fotografia.PublicacionId, usuarioId))
+            {
+                return Forbid();
+            }
+
+            var resultado = await servicio.EstablecerPrincipalAsync(
+                id, usuarioId);
+
+            if (!resultado.Exitoso)
+            {
+                TempData["Error"] = resultado.Mensaje;
+            }
+            else
+            {
+                TempData["Mensaje"] = resultado.Mensaje;
+            }
+
             return RedirectToAction("Index");
         }
 

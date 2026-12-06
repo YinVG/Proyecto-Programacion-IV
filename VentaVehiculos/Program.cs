@@ -72,6 +72,7 @@ namespace VentaVehiculos
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.UseRouting();
 
             // El orden importa: primero se identifica al usuario (cookie) y luego se revisan sus permisos app.UseAuthentication(); 
