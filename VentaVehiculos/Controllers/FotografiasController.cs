@@ -11,10 +11,33 @@ namespace VentaVehiculos.Controllers
         FotografiaService servicio) : Controller
     {
         // READ - Listar fotografías
+        [Authorize]
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? publicacionId)
         {
-            var fotografias = await servicio.ListarAsync();
+            if (!publicacionId.HasValue)
+            {
+                return RedirectToAction("Index", "Publicacion");
+            }
+
+            if (!await servicio.ExistePublicacionAsync(
+                publicacionId.Value))
+            {
+                return NotFound();
+            }
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    publicacionId.Value, usuarioId))
+            {
+                return Forbid();
+            }
+
+            ViewBag.PublicacionId = publicacionId.Value;
+            var fotografias = await servicio.ListarAsync(
+                publicacionId.Value);
 
             return View(fotografias);
         }
@@ -95,7 +118,7 @@ namespace VentaVehiculos.Controllers
                 return View(modelo);
             }
 
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { publicacionId = modelo.PublicacionId });
         }
 
         // GET DELETE - Mostrar confirmación
@@ -164,7 +187,7 @@ namespace VentaVehiculos.Controllers
                 return View("Delete", fotografia);
             }
             TempData["Mensaje"] = resultado.Mensaje;
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { publicacionId = fotografia.PublicacionId });
         }
 
         [Authorize]
@@ -190,7 +213,8 @@ namespace VentaVehiculos.Controllers
 
             var modelo = new FotografiaEditViewModel
             {
-                FotografiaId = fotografia.FotografiaId,
+                FotografiaId = fotografia.FotografiaId,             
+                PublicacionId = fotografia.PublicacionId,
                 RutaFotografia = fotografia.RutaFotografia
             };
 
@@ -223,6 +247,7 @@ namespace VentaVehiculos.Controllers
 
             // Recuperar la ruta desde la base de datos
             modelo.RutaFotografia = fotografia.RutaFotografia;
+            modelo.PublicacionId = fotografia.PublicacionId;
 
             if (!ModelState.IsValid)
             {
@@ -242,7 +267,7 @@ namespace VentaVehiculos.Controllers
             }
 
             TempData["Mensaje"] = resultado.Mensaje;
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { publicacionId = fotografia.PublicacionId });
         }
 
         [Authorize]
@@ -279,7 +304,7 @@ namespace VentaVehiculos.Controllers
                 TempData["Mensaje"] = resultado.Mensaje;
             }
 
-            return RedirectToAction("Index");
+            return RedirectToAction("Index",new { publicacionId = fotografia.PublicacionId });
         }
 
     }

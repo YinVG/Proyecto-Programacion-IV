@@ -20,8 +20,11 @@
         Guardar fotografía
     </button>
 
-    <a asp-action="Index" class="btn btn-secondary">
-        Cancelar
-    </a>
+    <a asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-secondary">
 
+        Cancelar
+
+    </a>
 </form>

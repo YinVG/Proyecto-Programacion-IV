@@ -34,7 +34,9 @@
     <button type="submit" class="btn btn-primary">
         Actualizar fotografía
     </button>
-    <a asp-action="Index" class="btn btn-secondary">
+    <a asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-secondary">
         Cancelar
     </a>
 

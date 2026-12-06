@@ -11,9 +11,14 @@ namespace VentaVehiculos.Services
         IWebHostEnvironment env)
     {
         // READ - Listar fotografías
-        public async Task<List<Fotografia>> ListarAsync()
+        public async Task<List<Fotografia>> ListarAsync(
+            int publicacionId)
         {
-            return await context.Fotografias.ToListAsync();
+            return await context.Fotografias
+                .Where(f => f.PublicacionId == publicacionId)
+                .OrderByDescending(f => f.EsPrincipal)
+                .ThenBy(f => f.FotografiaId)
+                .ToListAsync();
         }
 
         // Verificar existencia de publicación

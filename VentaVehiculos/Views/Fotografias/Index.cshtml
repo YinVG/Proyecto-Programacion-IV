@@ -3,6 +3,26 @@
 @{
     ViewData["Title"] = "Fotografías";
 }
+<div class="mb-4">
+
+    <a asp-action="Create"
+       asp-route-publicacionId="@ViewBag.PublicacionId"
+       class="btn btn-success">
+
+        Agregar fotografía
+
+    </a>
+
+    <a asp-controller="Publicacion"
+       asp-action="Editar"
+       asp-route-id="@ViewBag.PublicacionId"
+       class="btn btn-secondary">
+
+        Volver a publicación
+
+    </a>
+
+</div>
 
 <div class="container mt-4">
 

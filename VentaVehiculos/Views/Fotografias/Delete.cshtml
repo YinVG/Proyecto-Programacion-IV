@@ -18,8 +18,12 @@
     <button type="submit" class="btn btn-danger">
         Eliminar
     </button>
-    <a asp-action="Index" class="btn btn-secondary">
+    <a asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-secondary">
+
         Cancelar
+
     </a>
 
 </form>
