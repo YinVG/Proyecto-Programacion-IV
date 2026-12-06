@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Data;
@@ -9,7 +10,7 @@ using VentaVehiculos.ViewModels;
 
 namespace VentaVehiculos.Controllers;
 
-[Authorize(Roles = RolesSeguridad.Administrador)]
+[Authorize]
 public class VehiculosController(VentaVehiculosDbContext context) : Controller
 {
     [HttpGet]
@@ -35,36 +36,50 @@ public class VehiculosController(VentaVehiculosDbContext context) : Controller
         return vehiculo is null ? NotFound() : View(vehiculo);
     }
 
+    // CLIENTE Y ADMINISTRADOR PUEDEN PUBLICAR
     [HttpGet]
-    public async Task<IActionResult> Crear()
+    [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
+    public IActionResult Crear()
     {
-        await CargarCatalogosAsync();
         return View(new VehiculoViewModel());
     }
 
     [HttpPost]
+    [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(VehiculoViewModel formulario)
     {
         return await GuardarAsync(new Vehiculo(), formulario);
     }
 
+    // EDICIÓN EXCLUSIVA DEL ADMINISTRADOR
     [HttpGet]
+    [Authorize(Roles = RolesSeguridad.Administrador)]
     public async Task<IActionResult> Editar(int id)
     {
         var vehiculo = await context.Vehiculos.FindAsync(id);
+
         if (vehiculo is null)
         {
             return NotFound();
         }
 
         ViewData["VehiculoId"] = id;
-        await CargarCatalogosAsync();
 
         return View(new VehiculoViewModel
         {
-            MarcaId = vehiculo.MarcaId,
-            TipoVehiculoId = vehiculo.TipoVehiculoId,
+            MarcaNombre = vehiculo.MarcaId > 0
+                ? await context.Marcas
+                    .Where(m => m.MarcaId == vehiculo.MarcaId)
+                    .Select(m => m.Nombre)
+                    .FirstAsync()
+                : string.Empty,
+
+            TipoVehiculoNombre = await context.TipoVehiculos
+                .Where(t => t.TipoVehiculoId == vehiculo.TipoVehiculoId)
+                .Select(t => t.Nombre)
+                .FirstAsync(),
+
             Modelo = vehiculo.Modelo,
             Anio = vehiculo.Anio,
             Kilometraje = vehiculo.Kilometraje,
@@ -74,20 +89,27 @@ public class VehiculosController(VentaVehiculosDbContext context) : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = RolesSeguridad.Administrador)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar([FromRoute] int id, VehiculoViewModel formulario)
+    public async Task<IActionResult> Editar(
+        [FromRoute] int id,
+        VehiculoViewModel formulario)
     {
         var vehiculo = await context.Vehiculos.FindAsync(id);
+
         if (vehiculo is null)
         {
             return NotFound();
         }
 
         ViewData["VehiculoId"] = id;
+
         return await GuardarAsync(vehiculo, formulario);
     }
 
+    // ELIMINACIÓN EXCLUSIVA DEL ADMINISTRADOR
     [HttpGet]
+    [Authorize(Roles = RolesSeguridad.Administrador)]
     public async Task<IActionResult> Eliminar(int id)
     {
         var vehiculo = await ConsultarVehiculos()
@@ -99,14 +121,17 @@ public class VehiculosController(VentaVehiculosDbContext context) : Controller
         }
 
         ViewData["TienePublicaciones"] = await TienePublicacionesAsync(id);
+
         return View(vehiculo);
     }
 
     [HttpPost, ActionName(nameof(Eliminar))]
+    [Authorize(Roles = RolesSeguridad.Administrador)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ConfirmarEliminar([FromRoute] int id)
     {
         var vehiculo = await context.Vehiculos.FindAsync(id);
+
         if (vehiculo is null)
         {
             return NotFound();
@@ -114,7 +139,9 @@ public class VehiculosController(VentaVehiculosDbContext context) : Controller
 
         if (await TienePublicacionesAsync(id))
         {
-            TempData["Error"] = "El vehículo tiene publicaciones asociadas y no se puede eliminar.";
+            TempData["Error"] =
+                "El vehículo tiene publicaciones asociadas y no se puede eliminar.";
+
             return RedirectToAction(nameof(Eliminar), new { id });
         }
 
@@ -128,16 +155,21 @@ public class VehiculosController(VentaVehiculosDbContext context) : Controller
         {
             return NotFound();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqlException { Number: 547 })
         {
-            TempData["Error"] = "El vehículo tiene registros asociados y no se puede eliminar.";
+            TempData["Error"] =
+                "El vehículo tiene registros asociados y no se puede eliminar.";
+
             return RedirectToAction(nameof(Eliminar), new { id });
         }
 
         TempData["Ok"] = "El vehículo se eliminó correctamente.";
+
         return RedirectToAction(nameof(Index));
     }
 
+    // CONSULTAS
     private IQueryable<Vehiculo> ConsultarVehiculos() =>
         context.Vehiculos.AsNoTracking()
             .Include(v => v.Marca)
@@ -146,78 +178,136 @@ public class VehiculosController(VentaVehiculosDbContext context) : Controller
     private Task<bool> TienePublicacionesAsync(int id) =>
         context.Publicaciones.AnyAsync(p => p.VehiculoId == id);
 
-    private async Task CargarCatalogosAsync()
+    // BUSCAR O CREAR MARCA
+    private async Task<Marca> ObtenerOCrearMarcaAsync(string nombre)
     {
-        var marcas = await context.Marcas.AsNoTracking()
-            .OrderBy(m => m.Nombre)
-            .ToListAsync();
+        nombre = nombre.Trim();
 
-        var tipos = await context.TipoVehiculos.AsNoTracking()
-            .OrderBy(t => t.Nombre)
-            .ToListAsync();
+        var marca = await context.Marcas
+            .FirstOrDefaultAsync(m => m.Nombre == nombre);
 
-        ViewData["Marcas"] = new SelectList(
-            marcas, nameof(Marca.MarcaId), nameof(Marca.Nombre));
+        if (marca is null)
+        {
+            marca = new Marca
+            {
+                Nombre = nombre
+            };
 
-        ViewData["TiposVehiculo"] = new SelectList(
-            tipos, nameof(TipoVehiculo.TipoVehiculoId), nameof(TipoVehiculo.Nombre));
+            context.Marcas.Add(marca);
+        }
+
+        return marca;
     }
 
-    private async Task<IActionResult> GuardarAsync(
-        Vehiculo vehiculo, VehiculoViewModel formulario)
+    // BUSCAR O CREAR TIPO DE VEHÍCULO
+    private async Task<TipoVehiculo> ObtenerOCrearTipoAsync(string nombre)
     {
-        if (formulario.MarcaId > 0 &&
-            !await context.Marcas.AnyAsync(m => m.MarcaId == formulario.MarcaId))
+        nombre = nombre.Trim();
+
+        var tipo = await context.TipoVehiculos
+            .FirstOrDefaultAsync(t => t.Nombre == nombre);
+
+        if (tipo is null)
         {
-            ModelState.AddModelError(nameof(formulario.MarcaId),
-                "La marca seleccionada no existe.");
+            tipo = new TipoVehiculo
+            {
+                Nombre = nombre
+            };
+
+            context.TipoVehiculos.Add(tipo);
         }
 
-        if (formulario.TipoVehiculoId > 0 &&
-            !await context.TipoVehiculos.AnyAsync(t => t.TipoVehiculoId == formulario.TipoVehiculoId))
-        {
-            ModelState.AddModelError(nameof(formulario.TipoVehiculoId),
-                "El tipo de vehículo seleccionado no existe.");
-        }
+        return tipo;
+    }
 
+    // GUARDAR VEHÍCULO Y CREAR PUBLICACIÓN
+    private async Task<IActionResult> GuardarAsync(
+        Vehiculo vehiculo,
+        VehiculoViewModel formulario)
+    {
         if (ModelState.IsValid)
         {
-            vehiculo.MarcaId = formulario.MarcaId;
-            vehiculo.TipoVehiculoId = formulario.TipoVehiculoId;
-            vehiculo.Modelo = formulario.Modelo.Trim();
-            vehiculo.Anio = formulario.Anio!.Value;
-            vehiculo.Kilometraje = formulario.Kilometraje!.Value;
-            vehiculo.Precio = formulario.Precio!.Value;
-            vehiculo.Descripcion = formulario.Descripcion.Trim();
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            Cliente? cliente = null;
 
             bool esNuevo = vehiculo.VehiculoId == 0;
+
             if (esNuevo)
             {
-                context.Vehiculos.Add(vehiculo);
+                cliente = await context.Clientes
+                    .FirstOrDefaultAsync(c => c.UsuarioId == usuarioId);
+
+                if (cliente is null)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "El usuario no tiene un registro asociado en la tabla Cliente.");
+                }
             }
 
-            try
+            if (ModelState.IsValid)
             {
-                await context.SaveChangesAsync();
+                var marca = await ObtenerOCrearMarcaAsync(
+                    formulario.MarcaNombre);
 
-                TempData["Ok"] = esNuevo
-                    ? "El vehículo se registró correctamente."
-                    : "El vehículo se actualizó correctamente.";
+                var tipo = await ObtenerOCrearTipoAsync(
+                    formulario.TipoVehiculoNombre);
 
-                return RedirectToAction(nameof(Index));
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return NotFound();
-            }
-            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
-            {
-                ModelState.AddModelError(string.Empty,
-                    "Revise la marca y el tipo de vehículo. El catálogo pudo haber cambiado.");
+                vehiculo.Marca = marca;
+                vehiculo.TipoVehiculo = tipo;
+
+                vehiculo.Modelo = formulario.Modelo.Trim();
+                vehiculo.Anio = formulario.Anio!.Value;
+                vehiculo.Kilometraje = formulario.Kilometraje!.Value;
+                vehiculo.Precio = formulario.Precio!.Value;
+                vehiculo.Descripcion = formulario.Descripcion.Trim();
+
+                if (esNuevo)
+                {
+                    context.Vehiculos.Add(vehiculo);
+
+                    var titulo = $"{marca.Nombre} {vehiculo.Modelo}";
+
+                    var publicacion = new Publicacion
+                    {
+                        Cliente = cliente!,
+                        Vehiculo = vehiculo,
+                        FechaPublicacion = DateTime.Now,
+                        EstadoPublicacion = true,
+                        Titulo = titulo.Length > 50
+                            ? titulo[..50]
+                            : titulo
+                    };
+
+                    context.Publicaciones.Add(publicacion);
+                }
+
+                try
+                {
+                    await context.SaveChangesAsync();
+
+                    TempData["Ok"] = esNuevo
+                        ? "El vehículo y su publicación se registraron correctamente."
+                        : "El vehículo se actualizó correctamente.";
+
+                    return RedirectToAction("Index", "Publicacion");
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    return NotFound();
+                }
+                catch (DbUpdateException ex)
+                    when (ex.InnerException is SqlException { Number: 547 })
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "No fue posible guardar el vehículo. Revise los datos y sus relaciones.");
+                }
             }
         }
 
-        await CargarCatalogosAsync();
         return View(formulario);
     }
 }
