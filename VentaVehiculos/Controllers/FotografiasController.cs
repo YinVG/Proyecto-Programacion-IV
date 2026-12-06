@@ -166,5 +166,84 @@ namespace VentaVehiculos.Controllers
 
             return RedirectToAction("Index");
         }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var fotografia = await servicio.ObtenerAsync(id);
+
+            if (fotografia == null)
+            {
+                return NotFound();
+            }
+
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    fotografia.PublicacionId, usuarioId))
+            {
+                return Forbid();
+            }
+
+            var modelo = new FotografiaEditViewModel
+            {
+                FotografiaId = fotografia.FotografiaId,
+                RutaFotografia = fotografia.RutaFotografia
+            };
+
+            return View(modelo);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            FotografiaEditViewModel modelo)
+        {
+            var fotografia = await servicio.ObtenerAsync(
+                modelo.FotografiaId);
+
+            if (fotografia == null)
+            {
+                return NotFound();
+            }
+
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await servicio.EsPropietarioAsync(
+                    fotografia.PublicacionId, usuarioId))
+            {
+                return Forbid();
+            }
+
+            // Recuperar la ruta desde la base de datos
+            modelo.RutaFotografia = fotografia.RutaFotografia;
+
+            if (!ModelState.IsValid)
+            {
+                return View(modelo);
+            }
+
+            var resultado = await servicio.ActualizarAsync(
+                modelo.FotografiaId,
+                modelo.Archivo,
+                usuarioId);
+
+            if (!resultado.Exitoso)
+            {
+                ModelState.AddModelError(
+                    "Archivo", resultado.Mensaje);
+                return View(modelo);
+            }
+
+            TempData["Mensaje"] = resultado.Mensaje;
+            return RedirectToAction("Index");
+        }
+
     }
 }
