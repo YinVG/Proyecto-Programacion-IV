@@ -8,21 +8,11 @@ public class VehiculoViewModel : IValidatableObject
     [Required(ErrorMessage = "Ingrese la marca.")]
     [StringLength(50, ErrorMessage = "La marca admite hasta 50 caracteres.")]
     [Display(Name = "Marca")]
-<<<<<<< HEAD
-    [Required(ErrorMessage = "Ingrese la marca.")]
-    [StringLength(50, ErrorMessage = "La marca admite hasta 50 caracteres.")]
-=======
->>>>>>> solucion-publicaciones
     public string MarcaNombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Ingrese el tipo de vehículo.")]
-    [StringLength(50, ErrorMessage = "El tipo admite hasta 50 caracteres.")]
-    [Display(Name = "Tipo de vehículo")]
-<<<<<<< HEAD
-    [Required(ErrorMessage = "Ingrese el tipo de vehículo.")]
     [StringLength(50, ErrorMessage = "El tipo de vehículo admite hasta 50 caracteres.")]
-=======
->>>>>>> solucion-publicaciones
+    [Display(Name = "Tipo de vehículo")]
     public string TipoVehiculoNombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Ingrese el modelo.")]
@@ -45,11 +35,13 @@ public class VehiculoViewModel : IValidatableObject
     [StringLength(300, ErrorMessage = "La descripción admite hasta 300 caracteres.")]
     public string Descripcion { get; set; } = string.Empty;
 
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    public IEnumerable<ValidationResult> Validate(
+        ValidationContext validationContext)
     {
         int anioMaximo = DateTime.Today.Year + 1;
 
-        if (Anio is short anio && (anio < 1886 || anio > anioMaximo))
+        if (Anio is short anio &&
+            (anio < 1886 || anio > anioMaximo))
         {
             yield return new ValidationResult(
                 $"Ingrese un año entre 1886 y {anioMaximo}.",

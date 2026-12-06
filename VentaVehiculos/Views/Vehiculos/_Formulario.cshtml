@@ -4,11 +4,7 @@
 
 <div class="mb-3">
     <label asp-for="MarcaNombre" class="form-label"></label>
-<<<<<<< HEAD
-    <input asp-for="MarcaNombre" class="form-control" maxlength="30" />
-=======
     <input asp-for="MarcaNombre" class="form-control" maxlength="50" />
->>>>>>> solucion-publicaciones
     <span asp-validation-for="MarcaNombre" class="text-danger"></span>
 </div>
 
@@ -53,4 +49,9 @@
 </div>
 
 <button type="submit" class="btn btn-primary">Guardar</button>
-<a asp-controller="Publicacion" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+<a asp-controller="Publicacion"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Cancelar
+</a>
