@@ -45,23 +45,31 @@
     </div>
 </div>
 
-<hr />
 
-<h3>Fotografías del vehículo</h3>
+@if (User.Identity?.IsAuthenticated == true &&
+     Model.Cliente?.UsuarioId != null &&
+     Model.Cliente.UsuarioId ==
+     User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+{
+    <hr />
 
-<div class="mb-3">
+    <h3>Fotografías del vehículo</h3>
 
-    <p>
-        Administre las fotografías asociadas a esta publicación.
-    </p>
+    <div class="mb-3">
 
-    <a asp-controller="Fotografias"
-       asp-action="Index"
-       asp-route-publicacionId="@Model.PublicacionId"
-       class="btn btn-primary">
+        <p>
+            Administre las fotografías asociadas a esta publicación.
+        </p>
 
-        Administrar fotografías
+        <a asp-controller="Fotografias"
+           asp-action="Index"
+           asp-route-publicacionId="@Model.PublicacionId"
+           class="btn btn-primary">
 
-    </a>
+            Administrar fotografías
 
-</div>
+        </a>
+
+    </div>
+}
+
