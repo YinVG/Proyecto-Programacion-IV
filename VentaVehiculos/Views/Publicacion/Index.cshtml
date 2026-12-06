@@ -1,0 +1,49 @@
+﻿@model IEnumerable<VentaVehiculos.Models.Publicacion>
+
+@{
+    ViewData["Title"] = "Publicaciones";
+}
+
+<h1>Publicaciones</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Cliente</th>
+            <th>Vehículo</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Titulo</td>
+                <td>@item.Cliente.Nombre @item.Cliente.Apellido1</td>
+                <td>@item.Vehiculo.Marca.Nombre @item.Vehiculo.Modelo</td>
+                <td>@item.FechaPublicacion.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @(item.EstadoPublicacion ? "Activa" : "Inactiva")
+                </td>
+                <td>
+                    <a asp-action="Detalles" asp-route-id="@item.PublicacionId"
+                       class="btn btn-info btn-sm">Detalles</a>
+
+                    @if (User.IsInRole("Administrador") ||
+                         (User.IsInRole("Cliente") &&
+                          item.Cliente.UsuarioId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                    {
+                        <a asp-action="Editar" asp-route-id="@item.PublicacionId"
+                           class="btn btn-warning btn-sm">Editar</a>
+
+                        <a asp-action="Eliminar" asp-route-id="@item.PublicacionId"
+                           class="btn btn-danger btn-sm">Eliminar</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

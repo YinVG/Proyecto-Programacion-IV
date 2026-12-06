@@ -1,0 +1,35 @@
+﻿@model VentaVehiculos.Models.Publicacion
+
+@{
+    ViewData["Title"] = "Eliminar publicación";
+}
+
+<h1>Eliminar publicación</h1>
+
+<h4>¿Está seguro de que desea eliminar esta publicación?</h4>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Título</dt>
+        <dd class="col-sm-9">@Model.Titulo</dd>
+
+        <dt class="col-sm-3">Cliente</dt>
+        <dd class="col-sm-9">
+            @Model.Cliente.Nombre @Model.Cliente.Apellido1
+        </dd>
+
+        <dt class="col-sm-3">Vehículo</dt>
+        <dd class="col-sm-9">
+            @Model.Vehiculo.Marca.Nombre @Model.Vehiculo.Modelo
+        </dd>
+    </dl>
+
+    <form asp-action="Eliminar" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id" value="@Model.PublicacionId" />
+
+        <button type="submit" class="btn btn-danger">Eliminar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
