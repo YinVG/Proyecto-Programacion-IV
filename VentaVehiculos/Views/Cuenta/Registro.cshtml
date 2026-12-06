@@ -10,9 +10,21 @@
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="mb-3">
-        <label asp-for="NombreCompleto" class="form-label"></label>
-        <input asp-for="NombreCompleto" class="form-control" autocomplete="name" autofocus />
-        <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" autocomplete="given-name" />
+        <span asp-validation-for="Nombre" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Apellido1" class="form-label"></label>
+        <input asp-for="Apellido1" class="form-control" />
+        <span asp-validation-for="Apellido1" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Apellido2" class="form-label"></label>
+        <input asp-for="Apellido2" class="form-control" />
+        <span asp-validation-for="Apellido2" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
