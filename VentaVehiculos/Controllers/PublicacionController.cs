@@ -184,6 +184,7 @@ namespace VentaVehiculos.Controllers
             return View(publicacion);
         }
 
+
         [HttpPost, ActionName("Eliminar")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
@@ -198,11 +199,42 @@ namespace VentaVehiculos.Controllers
             if (!await PuedeModificar(publicacion))
                 return Forbid();
 
-            _context.Publicaciones.Remove(publicacion);
-            await _context.SaveChangesAsync();
+            // Obtener el vehículo asociado a la publicación.
+            var vehiculo = await _context.Vehiculos
+                .FirstOrDefaultAsync(v => v.VehiculoId == publicacion.VehiculoId);
 
-            return RedirectToAction(nameof(Index));
+            if (vehiculo == null)
+                return NotFound();
+
+            // Iniciar transacción.
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // Eliminar primero la publicación.
+                _context.Publicaciones.Remove(publicacion);
+
+                // Eliminar después el vehículo asociado.
+                _context.Vehiculos.Remove(vehiculo);
+
+                await _context.SaveChangesAsync();
+
+                // Confirmar ambas eliminaciones.
+                await transaction.CommitAsync();
+
+                TempData["Ok"] =
+                    "La publicación y el vehículo asociado se eliminaron correctamente.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
+
 
         private async Task<bool> PuedeModificar(Publicacion publicacion)
         {
