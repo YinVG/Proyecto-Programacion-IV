@@ -5,6 +5,7 @@
 }
 
 <h1>Detalles de publicación</h1>
+<partial name="_GaleriaFotografias" model="Model" />
 
 <div>
     <dl class="row">
@@ -44,6 +45,20 @@
         </dd>
     </dl>
 </div>
+
+@if (User.Identity?.IsAuthenticated == true &&
+    Model.Cliente.UsuarioId ==
+    User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+{
+    <a asp-controller="Fotografias"
+       asp-action="Create"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-success">
+
+        Agregar fotografía
+
+    </a>
+}
 
 <div>
     <a asp-action="Index" class="btn btn-secondary">Volver</a>

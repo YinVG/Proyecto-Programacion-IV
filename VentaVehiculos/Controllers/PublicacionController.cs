@@ -28,6 +28,7 @@ namespace VentaVehiculos.Controllers
             var esAdministrador = User.IsInRole(RolesSeguridad.Administrador);
 
             var publicaciones = _context.Publicaciones
+                .Include(p => p.Fotografias)
                 .Include(p => p.Cliente)
                 .Include(p => p.Vehiculo)
                     .ThenInclude(v => v.Marca)
@@ -74,6 +75,7 @@ namespace VentaVehiculos.Controllers
                 return NotFound();
 
             var publicacion = await _context.Publicaciones
+                .Include(p => p.Fotografias)
                 .Include(p => p.Cliente)
                 .Include(p => p.Vehiculo)
                     .ThenInclude(v => v.Marca)

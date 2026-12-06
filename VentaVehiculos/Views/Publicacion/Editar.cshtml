@@ -44,3 +44,24 @@
         </form>
     </div>
 </div>
+
+<hr />
+
+<h3>Fotografías del vehículo</h3>
+
+<div class="mb-3">
+
+    <p>
+        Administre las fotografías asociadas a esta publicación.
+    </p>
+
+    <a asp-controller="Fotografias"
+       asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-primary">
+
+        Administrar fotografías
+
+    </a>
+
+</div>
