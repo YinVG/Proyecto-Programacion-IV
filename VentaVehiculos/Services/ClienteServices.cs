@@ -9,13 +9,13 @@ namespace VentaVehiculos.Services
         public async Task<Cliente?> getClienteById(int clienteId)
         {
             return await context.Clientes
-                .FirstOrDefaultAsync(cliente => cliente.ClienteId == clienteId);
+                .FirstOrDefaultAsync(cliente => cliente.ClienteId == clienteId && cliente.Estado);
         }
 
         public async Task<Cliente?> GetClienteByUsuarioId(string usuarioId)
         {
             return await context.Clientes
-                .FirstOrDefaultAsync(cliente => cliente.UsuarioId == usuarioId);
+                .FirstOrDefaultAsync(cliente => cliente.UsuarioId == usuarioId && cliente.Estado);
         }
 
         public async Task<List<Cliente>> getClientesActivos()
@@ -27,6 +27,6 @@ namespace VentaVehiculos.Services
                 .ThenBy(cliente => cliente.Apellido2)
                 .ToListAsync();
         }
-        */
+        
     }
 }

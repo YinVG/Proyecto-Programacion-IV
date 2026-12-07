@@ -15,8 +15,8 @@ namespace VentaVehiculos.Controllers;
 public class VehiculosController(
     VentaVehiculosDbContext context,
     UserManager<Usuario> userManager,
-    IWebHostEnvironment environment
-    ClienteServices clienteService) : Controller 
+    IWebHostEnvironment environment,
+    ClienteServices clienteServices) : Controller 
 {
     [HttpGet]
     public IActionResult Index()
@@ -37,7 +37,7 @@ public class VehiculosController(
     // CLIENTE Y ADMINISTRADOR PUEDEN PUBLICAR
     [HttpGet]
     [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
-    public IActionResult Crear()
+    public async Task<IActionResult> Crear()
     {
         //Lista de Clientes 
         await CargarClientesPermitidosAsync();
@@ -71,6 +71,7 @@ public class VehiculosController(
         }
 
         ViewData["VehiculoId"] = id;
+        await CargarClientesPermitidosAsync();
 
         return View(new VehiculoViewModel
         {
@@ -300,6 +301,7 @@ public class VehiculosController(
     {
         if (!ModelState.IsValid)
         {
+            await CargarClientesPermitidosAsync();
             return View(formulario);
         }
 
@@ -309,15 +311,31 @@ public class VehiculosController(
 
         if (esNuevo)
         {
-            clienteId = await ObtenerClienteIdAsync();
-
-            if (clienteId is null)
+            if (User.IsInRole(RolesSeguridad.Administrador))
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "El usuario no tiene un registro asociado en la tabla Cliente.");
+                var clienteSeleccionado = formulario.ClienteId.HasValue
+                    ? await clienteServices.getClienteById(formulario.ClienteId.Value)
+                    : null;
 
-                return View(formulario);
+                if (clienteSeleccionado is null)
+                {
+                    ModelState.AddModelError(nameof(formulario.ClienteId),"Seleccione un cliente activo.");
+                    await CargarClientesPermitidosAsync();
+                    return View(formulario);
+                }
+
+                clienteId = clienteSeleccionado.ClienteId;
+            }
+            else
+            {
+                clienteId = await ObtenerClienteIdAsync();
+
+                if (clienteId is null)
+                {
+                    ModelState.AddModelError(string.Empty,"El usuario no tiene un registro asociado en la tabla Cliente.");
+                    await CargarClientesPermitidosAsync();
+                    return View(formulario);
+                }
             }
         }
 
@@ -388,6 +406,7 @@ public class VehiculosController(
                             "Seleccione una imagen JPG o PNG de máximo 5 MB.");
 
                         await transaction.RollbackAsync();
+                        await CargarClientesPermitidosAsync();
                         return View(formulario);
                     }
 
@@ -449,6 +468,7 @@ public class VehiculosController(
                 "No se pudo guardar el vehículo. Es posible que la marca o el tipo ya existan.");
         }
 
+        await CargarClientesPermitidosAsync();
         return View(formulario);
     }
 

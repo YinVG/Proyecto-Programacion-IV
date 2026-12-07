@@ -11,3 +11,5 @@ obj/
 *.tmp
 *.log
 VentaVehiculos/appsettings.json
+VentaVehiculos/wwwroot/uploads/vehiculos/534c8704-1f0a-4c8c-a6ab-3a32d533a733.jpg
+/VentaVehiculos/wwwroot/uploads/vehiculos

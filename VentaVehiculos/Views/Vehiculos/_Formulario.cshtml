@@ -2,10 +2,11 @@
 
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 <div class="mb-3">
-    <label asp-for="ClienteId" class="form-label">Cliente</label>
+    <label asp-for="ClienteId" class="form-label">
+    </label>
     <select asp-for="ClienteId" class="form-select">
         <option value="">-- Seleccione un cliente --</option>
-        @foreach( var cliente in (IEnumerable<VentaVehiculos.Models.Cliente)ViewBag.Clientes)
+        @foreach( var cliente in (IEnumerable<VentaVehiculos.Models.Cliente>)ViewBag.Clientes)
         {
             <option value="@cliente.ClienteId">
                 @cliente.Nombre @cliente.Apellido1 (@cliente.Correo)

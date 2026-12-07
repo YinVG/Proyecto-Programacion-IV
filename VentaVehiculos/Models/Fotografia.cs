@@ -14,6 +14,6 @@
 
         public string RutaFotografia { get; set; } = null!;
 
-
+        public bool EsPrincipal { get; set; } = false!;
     }
 }
