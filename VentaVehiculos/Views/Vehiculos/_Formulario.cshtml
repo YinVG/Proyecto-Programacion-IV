@@ -1,0 +1,77 @@
+﻿@model VehiculoViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="ClienteId" class="form-label">Cliente</label>
+    <select asp-for="ClienteId" class="form-select">
+        <option value="">-- Seleccione un cliente --</option>
+        @foreach( var cliente in (IEnumerable<VentaVehiculos.Models.Cliente)ViewBag.Clientes)
+        {
+            <option value="@cliente.ClienteId">
+                @cliente.Nombre @cliente.Apellido1 (@cliente.Correo)
+            </option>
+        }
+    </select>
+    <span asp-validation-for="ClienteId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="MarcaNombre" class="form-label"></label>
+    <input asp-for="MarcaNombre" class="form-control" maxlength="50" />
+    <span asp-validation-for="MarcaNombre" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="TipoVehiculoNombre" class="form-label"></label>
+    <input asp-for="TipoVehiculoNombre" class="form-control" maxlength="50" />
+    <span asp-validation-for="TipoVehiculoNombre" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Modelo" class="form-label"></label>
+    <input asp-for="Modelo" class="form-control" maxlength="20" />
+    <span asp-validation-for="Modelo" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Anio" class="form-label"></label>
+    <input asp-for="Anio" class="form-control"
+           min="1886" max="@(DateTime.Today.Year + 1)" />
+    <span asp-validation-for="Anio" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Kilometraje" class="form-label"></label>
+    <input asp-for="Kilometraje" class="form-control" min="0" />
+    <span asp-validation-for="Kilometraje" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Precio" class="form-label"></label>
+    <input asp-for="Precio" type="number"
+           min="0.01" max="9999999999.99"
+           step="0.01" class="form-control" />
+    <span asp-validation-for="Precio" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Descripcion" class="form-label"></label>
+    <textarea asp-for="Descripcion" class="form-control"
+              rows="4" maxlength="300"></textarea>
+    <span asp-validation-for="Descripcion" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Fotografia" class="form-label"></label>
+    <input asp-for="Fotografia"
+           type="file"
+           class="form-control"
+           accept=".jpg,.jpeg,.png" />
+</div>
+
+<button type="submit" class="btn btn-primary">Guardar</button>
+
+<a asp-controller="Publicacion"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Cancelar
+</a>

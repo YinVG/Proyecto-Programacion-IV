@@ -20,6 +20,8 @@ namespace VentaVehiculos
             builder.Services.AddScoped<UsuarioService>();
             //ROLES
             builder.Services.AddScoped<RolService>();
+            //Cliente
+            builder.Services.AddScoped<ClienteServices>();
 
             // Registro del DBContext
 

@@ -1,14 +1,32 @@
-﻿namespace VentaVehiculos.Services
+﻿using Microsoft.EntityFrameworkCore;
+using VentaVehiculos.Data;
+using VentaVehiculos.Models;
+
+namespace VentaVehiculos.Services
 {
-    public class ClienteServices
+    public class ClienteServices(VentaVehiculosDbContext context)
     {
-        /**
-         * Metodos: 
-         *  
-         *  - addUsuario
-         *  - getUsuario
-         *  - updateUsuario
-         *  - deleteUsuario
-         */
+        public async Task<Cliente?> getClienteById(int clienteId)
+        {
+            return await context.Clientes
+                .FirstOrDefaultAsync(cliente => cliente.ClienteId == clienteId);
+        }
+
+        public async Task<Cliente?> GetClienteByUsuarioId(string usuarioId)
+        {
+            return await context.Clientes
+                .FirstOrDefaultAsync(cliente => cliente.UsuarioId == usuarioId);
+        }
+
+        public async Task<List<Cliente>> getClientesActivos()
+        {
+            return await context.Clientes
+                .Where(cliente => cliente.Estado)
+                .OrderBy(cliente => cliente.Nombre)
+                .ThenBy(cliente => cliente.Apellido1)
+                .ThenBy(cliente => cliente.Apellido2)
+                .ToListAsync();
+        }
+        */
     }
 }
