@@ -1,14 +1,19 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VentaVehiculos.Entities;
 using VentaVehiculos.Models;
+using VentaVehiculos.Data;
+
 
 namespace VentaVehiculos.Controllers;
 
 public class CuentaController(
     UserManager<Usuario> usuarios,
-    SignInManager<Usuario> sesion) : Controller
+    SignInManager<Usuario> sesion,
+    VentaVehiculosDbContext context) : Controller
+
 {
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
@@ -71,7 +76,7 @@ public class CuentaController(
         {
             UserName = vm.Email,
             Email = vm.Email,
-            NombreCompleto = vm.NombreCompleto
+            NombreCompleto = $"{vm.Nombre} {vm.Apellido1} {vm.Apellido2}"
         };
 
         var resultado = await usuarios.CreateAsync(usuario, vm.Password);
@@ -105,6 +110,20 @@ public class CuentaController(
 
             return View(vm);
         }
+
+        var cliente = new Cliente
+        {
+            UsuarioId = usuario.Id,
+            Nombre = vm.Nombre,
+            Apellido1 = vm.Apellido1,
+            Apellido2 = vm.Apellido2,
+            Correo = vm.Email,
+            FechaRegistro = DateTime.Now,
+            Estado = true
+        };
+
+        context.Clientes.Add(cliente);
+        await context.SaveChangesAsync();
 
         await sesion.SignInAsync(usuario, isPersistent: false);
 

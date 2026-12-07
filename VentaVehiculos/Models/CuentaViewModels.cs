@@ -26,9 +26,20 @@ namespace VentaVehiculos.Models
 
     public class RegistroVM
     {
-        [Required(ErrorMessage = "El nombre completo es obligatorio.")]
-        [Display(Name = "Nombre completo")]
-        public string NombreCompleto { get; set; } = "";
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        [MaxLength(20)]
+        [Display(Name = "Nombre")]
+        public string Nombre { get; set; } = "";
+
+        [Required(ErrorMessage = "El primer apellido es obligatorio.")]
+        [MaxLength(20)]
+        [Display(Name = "Primer apellido")]
+        public string Apellido1 { get; set; } = "";
+
+        [Required(ErrorMessage = "El segundo apellido es obligatorio.")]
+        [MaxLength(20)]
+        [Display(Name = "Segundo apellido")]
+        public string Apellido2 { get; set; } = "";
 
         [Required(ErrorMessage = "El correo es obligatorio.")]
         [EmailAddress(ErrorMessage = "Correo no válido.")]

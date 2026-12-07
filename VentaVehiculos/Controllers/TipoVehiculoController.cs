@@ -140,6 +140,7 @@ namespace VentaVehiculos.Controllers
             return View(tipoVehiculo);
         }
 
+
         // Confirma y ejecuta la eliminación.
         [HttpPost, ActionName("Eliminar")]
         [ValidateAntiForgeryToken]
@@ -153,6 +154,18 @@ namespace VentaVehiculos.Controllers
                 return NotFound();
             }
 
+            // Verifica si existen vehículos asociados al tipo.
+            bool tieneVehiculos = await _context.Vehiculos
+                .AnyAsync(v => v.TipoVehiculoId == id);
+
+            if (tieneVehiculos)
+            {
+                TempData["Error"] = "No se puede eliminar este tipo de vehículo porque existen vehículos asociados.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Elimina únicamente si no existen vehículos asociados.
             _context.TipoVehiculos.Remove(tipoVehiculo);
             await _context.SaveChangesAsync();
 
@@ -160,5 +173,6 @@ namespace VentaVehiculos.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
     }
 }

@@ -44,6 +44,7 @@ else
                 <th>Fecha</th>
                 <th>Estado</th>
                 <th>Acciones</th>
+                <th>Fotografía</th>
             </tr>
         </thead>
         <tbody>
@@ -70,6 +71,18 @@ else
 
                             <a asp-action="Eliminar" asp-route-id="@item.PublicacionId"
                                class="btn btn-danger btn-sm">Eliminar</a>
+                        }
+                    </td>
+                    <td>
+                        @if (item.Fotografias != null && item.Fotografias.Any())
+                        {
+                            <img src="@item.Fotografias.First().RutaFotografia"
+                                 alt="Fotografía del vehículo"
+                                 style="width: 100px; height: 70px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">Sin fotografía</span>
                         }
                     </td>
                 </tr>

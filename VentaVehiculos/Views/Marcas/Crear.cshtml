@@ -7,7 +7,9 @@
 <h1>Crear marca</h1>
 
 <!-- Formulario para registrar una nueva marca -->
-<form asp-action="Crear" method="post">
+<<form asp-action="Crear"
+       method="post"
+       enctype="multipart/form-data">
 
     <!-- Muestra errores generales de validación -->
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>

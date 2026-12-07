@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
 using VentaVehiculos.Data;
 using VentaVehiculos.Entities;
 using VentaVehiculos.Models;
@@ -33,6 +34,7 @@ namespace VentaVehiculos.Controllers
                     .ThenInclude(v => v.Marca)
                 .Include(p => p.Vehiculo)
                     .ThenInclude(v => v.TipoVehiculo)
+                .Include(p => p.Fotografias)
                 .AsQueryable();
 
             if (!esAdministrador)
@@ -184,6 +186,7 @@ namespace VentaVehiculos.Controllers
             return View(publicacion);
         }
 
+
         [HttpPost, ActionName("Eliminar")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = RolesSeguridad.Administrador + "," + RolesSeguridad.Cliente)]
@@ -198,11 +201,50 @@ namespace VentaVehiculos.Controllers
             if (!await PuedeModificar(publicacion))
                 return Forbid();
 
-            _context.Publicaciones.Remove(publicacion);
-            await _context.SaveChangesAsync();
+            // Obtener el vehículo asociado a la publicación.
+            var vehiculo = await _context.Vehiculos
+                .FirstOrDefaultAsync(v => v.VehiculoId == publicacion.VehiculoId);
 
-            return RedirectToAction(nameof(Index));
+            if (vehiculo == null)
+                return NotFound();
+
+            // Iniciar transacción.
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // Obtener las fotografías asociadas a la publicación.
+                var fotografias = await _context.Fotografias
+                    .Where(f => f.PublicacionId == publicacion.PublicacionId)
+                    .ToListAsync();
+
+                // Eliminar primero los registros de fotografías.
+                _context.Fotografias.RemoveRange(fotografias);
+
+                // Eliminar después la publicación.
+                _context.Publicaciones.Remove(publicacion);
+
+                // Eliminar finalmente el vehículo asociado.
+                _context.Vehiculos.Remove(vehiculo);
+
+                await _context.SaveChangesAsync();
+
+                // Confirmar las eliminaciones.
+                await transaction.CommitAsync();
+
+                TempData["Ok"] =
+                    "La publicación, sus fotografías y el vehículo asociado se eliminaron correctamente.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
+
 
         private async Task<bool> PuedeModificar(Publicacion publicacion)
         {
