@@ -1,0 +1,38 @@
+﻿@model VentaVehiculos.Models.Marca
+
+@{
+    ViewData["Title"] = "Crear marca";
+}
+
+<h1>Crear marca</h1>
+
+<!-- Formulario para registrar una nueva marca -->
+<<form asp-action="Crear"
+       method="post"
+       enctype="multipart/form-data">
+
+    <!-- Muestra errores generales de validación -->
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <!-- Etiqueta asociada a la propiedad Nombre -->
+        <label asp-for="Nombre" class="form-label"></label>
+
+        <!-- Campo donde el usuario escribe el nombre -->
+        <input asp-for="Nombre" class="form-control" />
+
+        <!-- Muestra errores de validación de Nombre -->
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <!-- Envía el formulario al método POST Crear -->
+    <button type="submit" class="btn btn-primary">Guardar</button>
+
+    <!-- Regresa al listado de marcas -->
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

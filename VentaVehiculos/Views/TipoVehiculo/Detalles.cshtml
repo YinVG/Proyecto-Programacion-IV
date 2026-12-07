@@ -1,0 +1,46 @@
+﻿@model VentaVehiculos.Models.TipoVehiculo
+
+@{
+    ViewData["Title"] = "Detalles del tipo de vehículo";
+}
+
+<h1>Detalles del tipo de vehículo</h1>
+
+<!-- Información del tipo seleccionado -->
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">
+                ID
+            </dt>
+
+            <dd class="col-sm-9">
+                @Model.TipoVehiculoId
+            </dd>
+
+            <dt class="col-sm-3">
+                Nombre
+            </dt>
+
+            <dd class="col-sm-9">
+                @Model.Nombre
+            </dd>
+
+            <dt class="col-sm-3">
+                Vehículos registrados
+            </dt>
+
+            <dd class="col-sm-9">
+                @Model.Vehiculos.Count
+            </dd>
+
+        </dl>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Volver
+        </a>
+
+    </div>
+</div>

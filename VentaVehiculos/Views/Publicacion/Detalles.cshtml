@@ -1,0 +1,61 @@
+﻿@model VentaVehiculos.Models.Publicacion
+
+@{
+    ViewData["Title"] = "Detalles de publicación";
+}
+
+<h1>Detalles de publicación</h1>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Título</dt>
+        <dd class="col-sm-9">@Model.Titulo</dd>
+
+        <dt class="col-sm-3">Cliente</dt>
+        <dd class="col-sm-9">
+            @Model.Cliente.Nombre @Model.Cliente.Apellido1
+        </dd>
+
+        <dt class="col-sm-3">Vehículo</dt>
+        <dd class="col-sm-9">
+            @Model.Vehiculo.Marca.Nombre @Model.Vehiculo.Modelo
+        </dd>
+
+        <dt class="col-sm-3">Tipo de vehículo</dt>
+        <dd class="col-sm-9">@Model.Vehiculo.TipoVehiculo.Nombre</dd>
+
+        <dt class="col-sm-3">Año</dt>
+        <dd class="col-sm-9">@Model.Vehiculo.Anio</dd>
+
+        <dt class="col-sm-3">Kilometraje</dt>
+        <dd class="col-sm-9">@Model.Vehiculo.Kilometraje</dd>
+
+        <dt class="col-sm-3">Precio</dt>
+        <dd class="col-sm-9">@Model.Vehiculo.Precio.ToString("C")</dd>
+
+        <dt class="col-sm-3">Fecha de publicación</dt>
+        <dd class="col-sm-9">
+            @Model.FechaPublicacion.ToString("dd/MM/yyyy")
+        </dd>
+
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">
+            @(Model.EstadoPublicacion ? "Activa" : "Inactiva")
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+    @if (User.IsInRole("Administrador") ||
+         (User.IsInRole("Cliente") &&
+          Model.Cliente.UsuarioId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+    {
+        <a asp-action="Editar" asp-route-id="@Model.PublicacionId"
+           class="btn btn-warning">Editar</a>
+
+        <a asp-action="Eliminar" asp-route-id="@Model.PublicacionId"
+           class="btn btn-danger">Eliminar</a>
+    }
+</div>

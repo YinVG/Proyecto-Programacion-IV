@@ -1,0 +1,26 @@
+﻿@model Vehiculo
+@{
+    ViewData["Title"] = "Eliminar vehículo";
+    bool tienePublicaciones = ViewData["TienePublicaciones"] is true;
+    string? error = TempData["Error"] as string;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<partial name="_Datos" model="Model" />
+
+@if (tienePublicaciones || error is not null)
+{
+    <div class="alert alert-warning" role="alert">
+        @(error ?? "El vehículo tiene publicaciones asociadas y no se puede eliminar.")
+    </div>
+}
+
+@if (!tienePublicaciones)
+{
+    <form asp-action="Eliminar" asp-route-id="@Model.VehiculoId" method="post" class="d-inline">
+        <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+    </form>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

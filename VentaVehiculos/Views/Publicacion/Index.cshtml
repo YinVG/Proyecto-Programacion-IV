@@ -1,0 +1,92 @@
+﻿@model IEnumerable<VentaVehiculos.Models.Publicacion>
+
+@{
+    ViewData["Title"] = "Publicaciones";
+}
+
+<h1>Publicaciones</h1>
+
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Marca</label>
+            <select name="marcaId" class="form-select" asp-items="ViewBag.Marcas">
+                <option value="">Todas las marcas</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Tipo de vehículo</label>
+            <select name="tipoVehiculoId" class="form-select" asp-items="ViewBag.TiposVehiculo">
+                <option value="">Todos los tipos</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <a asp-action="Index" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p>No se encontraron publicaciones con los filtros seleccionados.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Cliente</th>
+                <th>Vehículo</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+                <th>Fotografía</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Titulo</td>
+                    <td>@item.Cliente.Nombre @item.Cliente.Apellido1</td>
+                    <td>@item.Vehiculo.Marca.Nombre @item.Vehiculo.Modelo</td>
+                    <td>@item.FechaPublicacion.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @(item.EstadoPublicacion ? "Activa" : "Inactiva")
+                    </td>
+                    <td>
+                        <a asp-action="Detalles" asp-route-id="@item.PublicacionId"
+                           class="btn btn-info btn-sm">Detalles</a>
+
+                        @if (User.IsInRole("Administrador") ||
+                            (User.IsInRole("Cliente") &&
+                             item.Cliente.UsuarioId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                        {
+                            <a asp-action="Editar" asp-route-id="@item.PublicacionId"
+                               class="btn btn-warning btn-sm">Editar</a>
+
+                            <a asp-action="Eliminar" asp-route-id="@item.PublicacionId"
+                               class="btn btn-danger btn-sm">Eliminar</a>
+                        }
+                    </td>
+                    <td>
+                        @if (item.Fotografias != null && item.Fotografias.Any())
+                        {
+                            <img src="@item.Fotografias.First().RutaFotografia"
+                                 alt="Fotografía del vehículo"
+                                 style="width: 100px; height: 70px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">Sin fotografía</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

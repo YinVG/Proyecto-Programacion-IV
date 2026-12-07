@@ -1,0 +1,53 @@
+﻿@model VentaVehiculos.Models.TipoVehiculo
+
+@{
+    ViewData["Title"] = "Eliminar tipo de vehículo";
+}
+
+<h1>Eliminar tipo de vehículo</h1>
+
+<!-- Advertencia de eliminación -->
+<div class="alert alert-danger">
+    ¿Está seguro de que desea eliminar este tipo de vehículo?
+</div>
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">
+                ID
+            </dt>
+
+            <dd class="col-sm-9">
+                @Model.TipoVehiculoId
+            </dd>
+
+            <dt class="col-sm-3">
+                Nombre
+            </dt>
+
+            <dd class="col-sm-9">
+                @Model.Nombre
+            </dd>
+
+        </dl>
+
+        <!-- Envía la confirmación al método POST -->
+        <form asp-action="Eliminar" method="post">
+
+            <input type="hidden" asp-for="TipoVehiculoId" />
+
+            <button type="submit" class="btn btn-danger">
+                Confirmar eliminación
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+</div>

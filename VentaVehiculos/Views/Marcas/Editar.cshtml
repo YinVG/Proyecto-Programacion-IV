@@ -1,0 +1,37 @@
+﻿@model VentaVehiculos.Models.Marca
+
+@{
+    ViewData["Title"] = "Editar marca";
+}
+
+<h1>Editar marca</h1>
+
+<!-- Formulario para modificar una marca existente -->
+<form asp-action="Editar" method="post">
+
+    <!-- Envía el identificador de la marca sin mostrarlo -->
+    <input type="hidden" asp-for="MarcaId" />
+
+    <!-- Muestra errores generales de validación -->
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label"></label>
+
+        <!-- Muestra el nombre actual y permite modificarlo -->
+        <input asp-for="Nombre" class="form-control" />
+
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <!-- Guarda los cambios -->
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+
+    <!-- Regresa al listado -->
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
