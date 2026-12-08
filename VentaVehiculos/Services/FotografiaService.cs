@@ -42,7 +42,7 @@ namespace VentaVehiculos.Services
         {
             return await context.Fotografias.FindAsync(id);
         }
-        private async Task<Resultado> ValidarArchivoAsync(IFormFile archivo)
+        public async Task<Resultado> ValidarArchivoAsync(IFormFile archivo)
         {
             // Validar archivo vacío
             if (archivo == null || archivo.Length == 0)
