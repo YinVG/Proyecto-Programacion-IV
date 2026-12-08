@@ -6,6 +6,8 @@
 
 <h1>Publicaciones</h1>
 
+
+
 <form asp-action="Index" method="get" class="mb-4">
     <div class="row g-3 align-items-end">
         <div class="col-md-4">
@@ -38,6 +40,7 @@ else
     <table class="table table-striped">
         <thead>
             <tr>
+                <th>Fotografía</th>
                 <th>Título</th>
                 <th>Cliente</th>
                 <th>Vehículo</th>
@@ -47,30 +50,68 @@ else
                 <th>Fotografía</th>
             </tr>
         </thead>
+       
         <tbody>
             @foreach (var item in Model)
             {
-                <tr>
+              <tr>
+                 <td>
+                        @{
+                            var principal = item.Fotografias
+                                .FirstOrDefault(f => f.EsPrincipal);
+                        }
+
+                        @if (principal != null)
+                        {
+                            <img src="@principal.RutaFotografia"
+                                 width="150"
+                                 class="img-thumbnail"
+                                 alt="Fotografía principal del vehículo" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">
+                                Sin fotografía
+                            </span>
+                        }
+                    </td>
+
                     <td>@item.Titulo</td>
-                    <td>@item.Cliente.Nombre @item.Cliente.Apellido1</td>
-                    <td>@item.Vehiculo.Marca.Nombre @item.Vehiculo.Modelo</td>
-                    <td>@item.FechaPublicacion.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @item.Cliente.Nombre @item.Cliente.Apellido1
+                    </td>
+                    <td>
+                        @item.Vehiculo.Marca.Nombre @item.Vehiculo.Modelo
+                    </td>
+                    <td>
+                        @item.FechaPublicacion.ToString("dd/MM/yyyy")
+                    </td>
                     <td>
                         @(item.EstadoPublicacion ? "Activa" : "Inactiva")
                     </td>
                     <td>
-                        <a asp-action="Detalles" asp-route-id="@item.PublicacionId"
-                           class="btn btn-info btn-sm">Detalles</a>
+                        <a asp-action="Detalles"
+                           asp-route-id="@item.PublicacionId"
+                           class="btn btn-info btn-sm">
+                            Detalles
+                        </a>
 
                         @if (User.IsInRole("Administrador") ||
                             (User.IsInRole("Cliente") &&
-                             item.Cliente.UsuarioId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                             item.Cliente.UsuarioId ==
+                             User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
                         {
-                            <a asp-action="Editar" asp-route-id="@item.PublicacionId"
-                               class="btn btn-warning btn-sm">Editar</a>
+                            <a asp-action="Editar"
+                               asp-route-id="@item.PublicacionId"
+                               class="btn btn-warning btn-sm">
+                                Editar
+                            </a>
 
-                            <a asp-action="Eliminar" asp-route-id="@item.PublicacionId"
-                               class="btn btn-danger btn-sm">Eliminar</a>
+                            <a asp-action="Eliminar"
+                               asp-route-id="@item.PublicacionId"
+                               class="btn btn-danger btn-sm">
+                                Eliminar
+                            </a>
                         }
                     </td>
                     <td>
@@ -88,5 +129,6 @@ else
                 </tr>
             }
         </tbody>
+
     </table>
 }

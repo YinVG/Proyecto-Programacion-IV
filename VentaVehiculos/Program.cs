@@ -21,6 +21,9 @@ namespace VentaVehiculos
             //ROLES
             builder.Services.AddScoped<RolService>();
 
+            //FOTOGRAFIAS
+            builder.Services.AddScoped<FotografiaService>();
+
             // Registro del DBContext
 
             builder.Services.AddDbContext<VentaVehiculosDbContext>(options =>options.UseSqlServer(builder.Configuration.GetConnectionString("VentaVehiculos")));
@@ -55,6 +58,7 @@ namespace VentaVehiculos
             });
             builder.Services.Configure<SecurityStampValidatorOptions>(o=> o.ValidationInterval = TimeSpan.FromMinutes(5));
 
+            
             var app = builder.Build();
             //Seeder
             await DatosIdentidadSeed.SembrarAsync(app.Services);
@@ -68,6 +72,7 @@ namespace VentaVehiculos
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.UseRouting();
 
             // El orden importa: primero se identifica al usuario (cookie) y luego se revisan sus permisos app.UseAuthentication(); 

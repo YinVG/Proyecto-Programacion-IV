@@ -1,0 +1,29 @@
+﻿@model VentaVehiculos.Models.Fotografia
+
+<h2>Eliminar fotografía</h2>
+<p>¿Está seguro de que desea eliminar esta fotografía?</p>
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger"></div>
+
+<img src="@Model.RutaFotografia" width="300"
+     alt="Fotografía del vehículo" />
+
+<p>Fotografía: @Model.FotografiaId</p>
+<p>Publicación: @Model.PublicacionId</p>
+
+<form asp-action="Delete" method="post">
+
+    <input type="hidden" asp-for="FotografiaId" />
+    <button type="submit" class="btn btn-danger">
+        Eliminar
+    </button>
+    <a asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-secondary">
+
+        Cancelar
+
+    </a>
+
+</form>

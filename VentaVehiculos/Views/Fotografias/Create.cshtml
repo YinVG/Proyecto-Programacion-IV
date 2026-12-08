@@ -1,0 +1,30 @@
+﻿@model VentaVehiculos.ViewModels.FotografiaCreateViewModel
+
+<h2>Agregar fotografía</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+
+    <input type="hidden" asp-for="PublicacionId" />
+
+    <div class="mb-3">
+        <label asp-for="Archivo">Seleccionar fotografía</label>
+
+        <input asp-for="Archivo" type="file"
+               class="form-control" accept=".jpg,.jpeg,.png" />
+
+        <span asp-validation-for="Archivo"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Guardar fotografía
+    </button>
+
+    <a asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-secondary">
+
+        Cancelar
+
+    </a>
+</form>

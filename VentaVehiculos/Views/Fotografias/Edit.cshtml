@@ -1,0 +1,43 @@
+﻿@model VentaVehiculos.ViewModels.FotografiaEditViewModel
+
+<h2>Actualizar fotografía</h2>
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger"></div>
+
+<div class="mb-3">
+    <h4>Fotografía actual</h4>
+    <img src="@Model.RutaFotografia"
+         width="250"
+         class="img-thumbnail"
+        alt="Fotografía actual" />
+</div>
+
+<form asp-action="Edit"
+      method="post"
+      enctype="multipart/form-data">
+    <input type="hidden" asp-for="FotografiaId" />
+
+    <div class="mb-3">
+        <label asp-for="Archivo">
+            Seleccionar nueva fotografía
+        </label>
+        <input asp-for="Archivo"
+               type="file"
+               class="form-control"
+               accept=".jpg,.jpeg,.png" />
+        <span asp-validation-for="Archivo"
+              class="text-danger"></span>
+
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Actualizar fotografía
+    </button>
+    <a asp-action="Index"
+       asp-route-publicacionId="@Model.PublicacionId"
+       class="btn btn-secondary">
+        Cancelar
+    </a>
+
+</form>

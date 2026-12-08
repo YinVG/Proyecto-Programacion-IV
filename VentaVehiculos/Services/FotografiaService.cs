@@ -11,9 +11,14 @@ namespace VentaVehiculos.Services
         IWebHostEnvironment env)
     {
         // READ - Listar fotografías
-        public async Task<List<Fotografia>> ListarAsync()
+        public async Task<List<Fotografia>> ListarAsync(
+            int publicacionId)
         {
-            return await context.Fotografias.ToListAsync();
+            return await context.Fotografias
+                .Where(f => f.PublicacionId == publicacionId)
+                .OrderByDescending(f => f.EsPrincipal)
+                .ThenBy(f => f.FotografiaId)
+                .ToListAsync();
         }
 
         // Verificar existencia de publicación
@@ -109,8 +114,8 @@ namespace VentaVehiculos.Services
             return Resultado.Correcto();
         }
         // CREATE - Crear fotografía
-        public async Task<Resultado> CrearAsync(
-            FotografiaCreateViewModel modelo)
+
+        public async Task<Resultado> CrearAsync(FotografiaCreateViewModel modelo)
         {
             var validacion = await ValidarArchivoAsync(modelo.Archivo);
 
@@ -122,7 +127,6 @@ namespace VentaVehiculos.Services
             var extension = Path.GetExtension(
                 modelo.Archivo.FileName).ToLowerInvariant();
 
-            // Generar las rutas de almacenamiento
             var carpetaImagenes = Path.Combine(
                 env.WebRootPath, "imagenes");
 
@@ -135,13 +139,12 @@ namespace VentaVehiculos.Services
             var rutaPublica = $"/imagenes/{nombreArchivo}";
 
             bool archivoCreado = false;
+            bool confirmacionIniciada = false;
 
             try
             {
-                // Crear la carpeta si no existe
                 Directory.CreateDirectory(carpetaImagenes);
 
-                // Guardar físicamente la fotografía
                 using (var archivo = new FileStream(
                     rutaCompleta, FileMode.CreateNew))
                 {
@@ -150,30 +153,40 @@ namespace VentaVehiculos.Services
                     await modelo.Archivo.CopyToAsync(archivo);
                 }
 
-                var tieneFotografias = await context.Fotografias.AnyAsync(
-                f => f.PublicacionId == modelo.PublicacionId);
+                await using var transaccion =
+                    await context.Database.BeginTransactionAsync(
+                        System.Data.IsolationLevel.Serializable);
 
-                // Crear la entidad Fotografia
+                var tieneFotografias = await context.Fotografias
+                    .AnyAsync(f =>
+                        f.PublicacionId == modelo.PublicacionId);
+
                 var fotografia = new Fotografia
                 {
-
-                    EsPrincipal = !tieneFotografias,
                     PublicacionId = modelo.PublicacionId,
-                    RutaFotografia = rutaPublica
-
+                    RutaFotografia = rutaPublica,
+                    EsPrincipal = !tieneFotografias
                 };
 
-                // Guardar el registro en SQL Server
                 context.Fotografias.Add(fotografia);
 
                 await context.SaveChangesAsync();
+
+                confirmacionIniciada = true;
+
+                await transaccion.CommitAsync();
 
                 return Resultado.Correcto(
                     "La fotografía se guardó correctamente.");
             }
             catch (Exception)
             {
-                // Intentar eliminar el archivo si falla el guardado
+                if (confirmacionIniciada)
+                {
+                    return Resultado.Fallido(
+                        "No se pudo confirmar el guardado de la fotografía.");
+                }
+
                 try
                 {
                     if (archivoCreado &&
@@ -193,181 +206,107 @@ namespace VentaVehiculos.Services
             }
         }
 
+
+
         // DELETE - Eliminar fotografía
+
         public async Task<Resultado> EliminarAsync(
             int id, string usuarioId)
         {
-            // Buscar la fotografía
-            var fotografia = await ObtenerAsync(id);
+            string rutaCompleta;
 
-            if (fotografia == null)
-            {
-                return Resultado.Fallido(
-                    "No se encontró la fotografía.");
-            }
-
-            // Verificar permisos del usuario
-            if (string.IsNullOrWhiteSpace(usuarioId) ||
-                !await EsPropietarioAsync(
-                    fotografia.PublicacionId, usuarioId))
-            {
-                return Resultado.Fallido(
-                    "No tiene permiso para eliminar esta fotografía.");
-            }
-
-            // Recuperar la ruta física
-            var nombreArchivo = Path.GetFileName(
-                fotografia.RutaFotografia);
-
-            var rutaCompleta = Path.Combine(
-                env.WebRootPath, "imagenes", nombreArchivo);
-
-            // Eliminar el registro de SQL Server
-            context.Fotografias.Remove(fotografia);
-
-            await context.SaveChangesAsync();
-
-            // Eliminar el archivo físico
-            if (System.IO.File.Exists(rutaCompleta))
-            {
-                System.IO.File.Delete(rutaCompleta);
-            }
-
-            return Resultado.Correcto(
-                "La fotografía se eliminó correctamente.");
-
-
-        }
-
-        public async Task<Resultado> ActualizarAsync(
-            int id, IFormFile archivo, string usuarioId)
-        {
-            // Buscar la fotografía
-            var fotografia = await ObtenerAsync(id);
-
-            if (fotografia == null)
-            {
-                return Resultado.Fallido(
-                    "No se encontró la fotografía.");
-            }
-
-            // Verificar permisos del propietario
-            if (string.IsNullOrWhiteSpace(usuarioId) ||
-                !await EsPropietarioAsync(
-                    fotografia.PublicacionId, usuarioId))
-            {
-                return Resultado.Fallido(
-                    "No tiene permiso para modificar esta fotografía.");
-            }
-
-            // Validar la nueva fotografía
-            var validacion = await ValidarArchivoAsync(archivo);
-
-            if (!validacion.Exitoso)
-            {
-                return validacion;
-            }
-
-            // Recuperar la ruta anterior
-            var rutaAnterior = fotografia.RutaFotografia;
-
-            var nombreAnterior = Path.GetFileName(rutaAnterior);
-
-            var carpetaImagenes = Path.Combine(
-                env.WebRootPath, "imagenes");
-
-            // Comprobar que la imagen anterior pertenece al módulo
-            if (rutaAnterior != $"/imagenes/{nombreAnterior}" ||
-                !Guid.TryParseExact(
-                    Path.GetFileNameWithoutExtension(nombreAnterior),
-                    "N", out _))
-            {
-                return Resultado.Fallido(
-                    "La ruta de la fotografía anterior no es válida.");
-            }
-
-            var rutaFisicaAnterior = Path.Combine(
-                carpetaImagenes, nombreAnterior);
-
-            // Generar el nombre de la nueva fotografía
-            var extension = Path.GetExtension(
-                archivo.FileName).ToLowerInvariant();
-
-            var nombreArchivo =
-                Guid.NewGuid().ToString("N") + extension;
-
-            var rutaCompleta = Path.Combine(
-                carpetaImagenes, nombreArchivo);
-
-            var rutaPublica = $"/imagenes/{nombreArchivo}";
-
-            bool archivoCreado = false;
-
-            // Guardar la nueva fotografía
             try
             {
-                Directory.CreateDirectory(carpetaImagenes);
+                await using var transaccion =
+                    await context.Database.BeginTransactionAsync(
+                        System.Data.IsolationLevel.Serializable);
 
-                using (var nuevoArchivo = new FileStream(
-                    rutaCompleta, FileMode.CreateNew))
-                {
-                    archivoCreado = true;
+                var fotografia = await ObtenerAsync(id);
 
-                    await archivo.CopyToAsync(nuevoArchivo);
-                }
-            }
-            catch (Exception)
-            {
-                try
-                {
-                    if (archivoCreado &&
-                        System.IO.File.Exists(rutaCompleta))
-                    {
-                        System.IO.File.Delete(rutaCompleta);
-                    }
-                }
-                catch (Exception)
+                if (fotografia == null)
                 {
                     return Resultado.Fallido(
-                        "Ocurrió un error de almacenamiento y limpieza.");
+                        "No se encontró la fotografía.");
                 }
 
-                return Resultado.Fallido(
-                    "No se pudo guardar la nueva fotografía.");
-            }
+                if (string.IsNullOrWhiteSpace(usuarioId) ||
+                    !await EsPropietarioAsync(
+                        fotografia.PublicacionId, usuarioId))
+                {
+                    return Resultado.Fallido(
+                        "No tiene permiso para eliminar esta fotografía.");
+                }
 
-            // Actualizar el registro existente en SQL Server
-            try
-            {
-                fotografia.RutaFotografia = rutaPublica;
+                var eraPrincipal = fotografia.EsPrincipal;
+
+                var publicacionId = fotografia.PublicacionId;
+
+                var nombreArchivo = Path.GetFileName(
+                    fotografia.RutaFotografia);
+
+                // Validar la ruta del archivo
+                if (fotografia.RutaFotografia !=
+                        $"/imagenes/{nombreArchivo}" ||
+                    !Guid.TryParseExact(
+                        Path.GetFileNameWithoutExtension(nombreArchivo),
+                        "N", out _))
+                {
+                    return Resultado.Fallido(
+                        "La ruta de la fotografía no es válida.");
+                }
+
+                rutaCompleta = Path.Combine(
+                    env.WebRootPath, "imagenes", nombreArchivo);
+
+                // Eliminar el registro
+                context.Fotografias.Remove(fotografia);
 
                 await context.SaveChangesAsync();
+
+                // Reasignar la fotografía principal
+                if (eraPrincipal)
+                {
+                    var siguienteFotografia =
+                        await context.Fotografias
+                            .Where(f =>
+                                f.PublicacionId == publicacionId)
+                            .OrderBy(f => f.FotografiaId)
+                            .FirstOrDefaultAsync();
+
+                    if (siguienteFotografia != null)
+                    {
+                        siguienteFotografia.EsPrincipal = true;
+
+                        await context.SaveChangesAsync();
+                    }
+                }
+
+                await transaccion.CommitAsync();
             }
             catch (Exception)
             {
-                // Conservar ambos archivos si no podemos
-                // confirmar el resultado de la actualización.
                 return Resultado.Fallido(
-                    "No se pudo confirmar la actualización de la fotografía.");
+                    "No se pudo confirmar la eliminación de la fotografía.");
             }
 
-            // Eliminar la fotografía anterior
+            // Eliminar el archivo físico
             try
             {
-                if (System.IO.File.Exists(rutaFisicaAnterior))
+                if (System.IO.File.Exists(rutaCompleta))
                 {
-                    System.IO.File.Delete(rutaFisicaAnterior);
+                    System.IO.File.Delete(rutaCompleta);
                 }
             }
             catch (Exception)
             {
                 return Resultado.Correcto(
-                    "Fotografía actualizada, pero no se pudo eliminar el archivo anterior.");
+                    "Registro eliminado, pero quedó pendiente eliminar el archivo.");
             }
 
             return Resultado.Correcto(
-                "La fotografía se actualizó correctamente.");
+                "La fotografía se eliminó correctamente.");
         }
+
 
         public async Task<Resultado> EstablecerPrincipalAsync(
             int id, string usuarioId)
@@ -436,6 +375,115 @@ namespace VentaVehiculos.Services
                     "No se pudo cambiar la fotografía principal.");
             }
         }
+
+        public async Task<Resultado> ActualizarAsync(
+            int id, IFormFile archivo, string usuarioId)
+        {
+            var fotografia = await ObtenerAsync(id);
+
+            if (fotografia == null)
+            {
+                return Resultado.Fallido(
+                    "No se encontró la fotografía.");
+            }
+
+            if (string.IsNullOrWhiteSpace(usuarioId) ||
+                !await EsPropietarioAsync(
+                    fotografia.PublicacionId, usuarioId))
+            {
+                return Resultado.Fallido(
+                    "No tiene permiso para modificar esta fotografía.");
+            }
+
+            var validacion = await ValidarArchivoAsync(archivo);
+
+            if (!validacion.Exitoso)
+            {
+                return validacion;
+            }
+
+            var rutaAnterior = fotografia.RutaFotografia;
+            var nombreAnterior = Path.GetFileName(rutaAnterior);
+            var carpetaImagenes = Path.Combine(env.WebRootPath, "imagenes");
+
+            if (rutaAnterior != $"/imagenes/{nombreAnterior}" ||
+                !Guid.TryParseExact(
+                    Path.GetFileNameWithoutExtension(nombreAnterior),
+                    "N", out _))
+            {
+                return Resultado.Fallido(
+                    "La ruta de la fotografía anterior no es válida.");
+            }
+
+            var rutaFisicaAnterior = Path.Combine(carpetaImagenes, nombreAnterior);
+            var extension = Path.GetExtension(archivo.FileName).ToLowerInvariant();
+
+            var nombreArchivo =Guid.NewGuid().ToString("N") + extension;
+            var rutaCompleta = Path.Combine(carpetaImagenes, nombreArchivo);
+            var rutaPublica = $"/imagenes/{nombreArchivo}";
+            bool archivoCreado = false;
+
+            try
+            {
+                Directory.CreateDirectory(carpetaImagenes);
+
+                using (var nuevoArchivo = new FileStream(
+                    rutaCompleta, FileMode.CreateNew))
+                {
+                    archivoCreado = true;
+
+                    await archivo.CopyToAsync(nuevoArchivo);
+                }
+            }
+            catch (Exception)
+            {
+                try
+                {
+                    if (archivoCreado &&
+                        System.IO.File.Exists(rutaCompleta))
+                    {
+                        System.IO.File.Delete(rutaCompleta);
+                    }
+                }
+                catch (Exception)
+                {
+                    return Resultado.Fallido(
+                        "Ocurrió un error de almacenamiento y limpieza.");
+                }
+
+                return Resultado.Fallido(
+                    "No se pudo guardar la nueva fotografía.");
+            }
+
+            try
+            {
+                fotografia.RutaFotografia = rutaPublica;
+
+                await context.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                return Resultado.Fallido(
+                    "No se pudo confirmar la actualización de la fotografía.");
+            }
+
+            try
+            {
+                if (System.IO.File.Exists(rutaFisicaAnterior))
+                {
+                    System.IO.File.Delete(rutaFisicaAnterior);
+                }
+            }
+            catch (Exception)
+            {
+                return Resultado.Correcto(
+                    "Fotografía actualizada, pero no se pudo eliminar el archivo anterior.");
+            }
+
+            return Resultado.Correcto(
+                "La fotografía se actualizó correctamente.");
+        }
+
 
     }
 
