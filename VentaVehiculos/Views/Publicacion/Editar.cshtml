@@ -18,20 +18,14 @@
             <div class="form-group mb-3">
                 <label for="titulo" class="control-label">Título</label>
                 <input asp-for="Titulo" class="form-control" maxlength="50" required />
-                       class="form-control" maxlength="50" required />
             </div>
 
             @if (User.IsInRole("Administrador"))
             {
-                <input type="hidden" name="estadoPublicacion" value="false" />
-
                 <div class="form-check mb-3">
-                    <input type="checkbox" name="estadoPublicacion"
-                           value="true" class="form-check-input"
-                           id="estadoPublicacion"
-                           checked="@Model.EstadoPublicacion" />
+                    <input asp-for="EstadoPublicacion" class="form-check-input" />
 
-                    <label class="form-check-label" for="estadoPublicacion">
+                    <label asp-for="EstadoPublicacion" class="form-check-label">
                         Publicación activa
                     </label>
                 </div>
