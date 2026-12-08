@@ -164,6 +164,7 @@ public class VehiculosController(
             return RedirectToAction("Index", "Publicacion");
         }
 
+        
         await using var transaction =
             await context.Database.BeginTransactionAsync();
 
@@ -180,6 +181,9 @@ public class VehiculosController(
 
             return RedirectToAction(nameof(Index));
         }
+
+      
+
         catch (DbUpdateConcurrencyException)
         {
             await transaction.RollbackAsync();
@@ -319,6 +323,10 @@ public class VehiculosController(
             }
         }
 
+        string? rutaArchivoCreado = null;
+        bool confirmacionIniciada = false;
+
+
         await using var transaction =
             await context.Database.BeginTransactionAsync();
 
@@ -398,8 +406,9 @@ public class VehiculosController(
                     var nombreArchivo = $"{Guid.NewGuid().ToString("N")}{extension}";
                     var rutaFisica = Path.Combine(carpeta, nombreArchivo);
 
-                    await using (var stream = new FileStream(rutaFisica, FileMode.Create))
+                    await using (var stream = new FileStream(rutaFisica, FileMode.CreateNew))
                     {
+                        rutaArchivoCreado = rutaFisica;
                         await formulario.Fotografia.CopyToAsync(stream);
                     }
 
@@ -415,7 +424,7 @@ public class VehiculosController(
                     await context.SaveChangesAsync();
                 }
             }
-
+            confirmacionIniciada = true;
             await transaction.CommitAsync();
 
             TempData["Ok"] = esNuevo
@@ -424,6 +433,19 @@ public class VehiculosController(
 
             return RedirectToAction(nameof(Index));
         }
+
+        catch (Exception ex) when (confirmacionIniciada)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+
+            ModelState.AddModelError(
+                string.Empty,
+                "No se pudo confirmar el resultado del guardado. " +
+                "Revise las publicaciones antes de intentarlo nuevamente.");
+
+            return View(formulario);
+        }
+
         catch (DbUpdateConcurrencyException)
         {
             await transaction.RollbackAsync();
@@ -445,6 +467,38 @@ public class VehiculosController(
             ModelState.AddModelError(
                 string.Empty,
                 "No se pudo guardar el vehículo. Es posible que la marca o el tipo ya existan.");
+        }
+
+        catch (Exception ex) when (
+             ex is IOException ||
+             ex is UnauthorizedAccessException)
+        {
+            await transaction.RollbackAsync();
+
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+
+            ModelState.AddModelError(
+                nameof(formulario.Fotografia),
+                "No se pudo almacenar la fotografía.");
+        }
+
+        finally
+        {
+            if (!confirmacionIniciada && rutaArchivoCreado != null)
+            {
+                try
+                {
+                    if (System.IO.File.Exists(rutaArchivoCreado))
+                    {
+                        System.IO.File.Delete(rutaArchivoCreado);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError(
+                        "No se pudo eliminar la fotografía: " + ex.Message);
+                }
+            }
         }
 
         return View(formulario);
